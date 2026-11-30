@@ -219,6 +219,18 @@ namespace WindBot.Game.AI.Decks
             return ActivateDescription == Util.GetStringId(cardId, index);
         }
 
+        // Gatilhos opcionais unicos chegam com descricao generica (221 -> -1 ou 0).
+        private bool IsGenericDesc()
+        {
+            return ActivateDescription == -1 || ActivateDescription == 0;
+        }
+
+        // O card saiu do campo (gatilho "se for destruido")
+        private bool LeftField()
+        {
+            return Card.Location == CardLocation.Grave || Card.Location == CardLocation.Removed;
+        }
+
         private bool IsCardActivation()
         {
             return Card.Location == CardLocation.Hand || (Card.Location == CardLocation.SpellZone && Card.IsFacedown());
@@ -318,9 +330,10 @@ namespace WindBot.Game.AI.Decks
 
         private bool PaladinEffect()
         {
-            if (IsDesc(CardId.SilentPaladin, 0)) // busca ao ser Invocado-Normal
+            bool generic = IsGenericDesc();
+            if (IsDesc(CardId.SilentPaladin, 0) || (generic && Card.Location == CardLocation.MonsterZone)) // busca ao ser Invocado-Normal
             {
-                if (!CanSpend(false)) return false;
+                if (!CanSpend(false) && !(Left >= 1 && Duel.Player == 0 && !Bot.HasInHand(CardId.AshBlossom) && !Bot.HasInHand(CardId.AshBlossomAlt))) return false;
                 if (Bot.HasInHand(CardId.LevelUp) && InDeckOrUnknown(CardId.MagicianLV4) && LVTargetAvailable(CardId.MagicianLV8))
                     AI.SelectCard(CardId.MagicianLV4, CardId.SwordsmanLV3);
                 else
@@ -329,7 +342,7 @@ namespace WindBot.Game.AI.Decks
             }
             if (IsDesc(CardId.SilentPaladin, 1)) // nega Magia que mira 1 monstro meu
                 return OpponentActivatedSpell() && CanSpend(true);
-            if (IsDesc(CardId.SilentPaladin, 2)) // destruido: volta um LV do cemiterio
+            if (IsDesc(CardId.SilentPaladin, 2) || (generic && LeftField())) // destruido: volta um LV do cemiterio
             {
                 if (!CanSpend(false)) return false;
                 AI.SelectCard(CardId.SwordsmanLV3, CardId.MagicianLV4, CardId.SwordsmanLV5, CardId.SwordsmanLV7, CardId.MagicianLV8);
@@ -342,7 +355,7 @@ namespace WindBot.Game.AI.Decks
         {
             if (IsDesc(CardId.SilentMagician, 0))
                 return WorthNegatingSpell(false);
-            if (IsDesc(CardId.SilentMagician, 1)) // float
+            if (IsDesc(CardId.SilentMagician, 1) || (IsGenericDesc() && LeftField())) // float
                 return CanSpend(true);
             return false;
         }
@@ -351,7 +364,7 @@ namespace WindBot.Game.AI.Decks
         {
             if (IsDesc(CardId.SilentSwordsman, 1))
                 return WorthNegatingSpell(false);
-            if (IsDesc(CardId.SilentSwordsman, 2)) // float -> LV7
+            if (IsDesc(CardId.SilentSwordsman, 2) || (IsGenericDesc() && LeftField())) // float -> LV7
                 return CanSpend(true);
             return false; // desc 0 = ganho de ATK obrigatorio
         }
@@ -629,7 +642,7 @@ namespace WindBot.Game.AI.Decks
         private bool HarpiesFeatherDuster()
         {
             if (!SpellOk() || Duel.Player != 0) return false;
-            return Enemy.GetSpellCount() >= 2 || (Enemy.GetSpellCount() >= 1 && Bot.GetMonsterCount() > 0);
+            return Enemy.GetSpellCount() >= 1;
         }
 
         private bool Raigeki()
@@ -647,7 +660,9 @@ namespace WindBot.Game.AI.Decks
             ClientCard theirs = Enemy.Graveyard.GetMatchingCards(c => c.IsMonster() && c.IsCanRevive()).OrderByDescending(c => c.Attack).FirstOrDefault();
             ClientCard pick = mine;
             if (theirs != null && (pick == null || theirs.Attack > pick.Attack + 300)) pick = theirs;
-            if (pick == null || pick.Attack < 1800) return false;
+            if (pick == null) return false;
+            bool weakBoard = Bot.GetMonsterCount() <= 1;
+            if (pick.Attack < (weakBoard ? 1000 : 1800)) return false;
             AI.SelectCard(pick);
             return true;
         }
