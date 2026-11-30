@@ -79,6 +79,12 @@ namespace WindBot.Game.AI.Decks
         };
 
         private bool NormalSummonedThisTurn = false;
+        // Oponente ativou Waboku (ou similar) neste turno: atacar nao destroi nada
+        private bool EnemyBattleShieldThisTurn = false;
+        private static readonly int[] BattleShieldCards =
+        {
+            12607053, // Waboku
+        };
 
         public SilenceExecutor(GameAI ai, Duel duel)
             : base(ai, duel)
@@ -722,6 +728,9 @@ namespace WindBot.Game.AI.Decks
 
         private bool SummonPaladin()
         {
+            bool canSearch = Left >= 1 && (InDeckOrUnknown(CardId.SwordsmanLV3) || InDeckOrUnknown(CardId.MagicianLV4));
+            // a busca vale o risco quando a vida aguenta um ataque
+            if (canSearch && Bot.LifePoints > 3500) return MarkSummon();
             if (Util.IsAllEnemyBetterThanValue(500, true) && Enemy.GetMonsterCount() > 0) return false;
             return MarkSummon();
         }
@@ -848,8 +857,27 @@ namespace WindBot.Game.AI.Decks
             return base.OnSelectCard(cards, min, max, hint, cancelable);
         }
 
+        public override void OnChaining(int player, ClientCard card)
+        {
+            if (player == 1 && card != null && card.IsCode(BattleShieldCards))
+                EnemyBattleShieldThisTurn = true;
+            base.OnChaining(player, card);
+        }
+
+        public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender)
+        {
+            // Depois de um Waboku, so ataca onde nao ha risco de perder o proprio monstro
+            if (EnemyBattleShieldThisTurn && attacker.Attack <= defender.GetDefensePower())
+                return false;
+            // Nao troca monstro por monstro de ATK igual, a menos que seja o ultimo ataque e o nosso valha menos
+            if (defender.IsAttack() && attacker.Attack == defender.Attack && TributeValue(attacker) > TributeValue(defender))
+                return false;
+            return base.OnPreBattleBetween(attacker, defender);
+        }
+
         public override void OnNewTurn()
         {
+            EnemyBattleShieldThisTurn = false;
             NormalSummonedThisTurn = false;
             base.OnNewTurn();
         }
@@ -863,13 +891,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB3] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB4] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB3] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB4] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
