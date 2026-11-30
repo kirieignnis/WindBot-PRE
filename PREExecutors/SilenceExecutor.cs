@@ -12,7 +12,7 @@ namespace WindBot.Game.AI.Decks
     // Conhece a "Lei da Energia" (init.lua): so efeitos de monstro nao-obrigatorios e Invocacoes-Especiais
     // pela regra da carta gastam Energia. Magias e Armadilhas sao gratis.
     // A Energia exata chega pelo indicador da zona de Skill (Duel.Energy). Sem a regra, Energia = ilimitada.
-    [Deck("Silence", "AI_Silence")]
+    [Deck("SilencePRE", "AI_SilencePRE")]
     public class SilenceExecutor : DefaultExecutor
     {
         public class CardId

@@ -31,14 +31,21 @@ jobs:
       run: |
         dotnet build WindBot.csproj --configuration=Release -p:TargetFrameworkVersion=v4.8
 
+    - name: Build PRE executors (DLL)
+      shell: bash
+      run: |
+        dotnet build PREExecutors/PREExecutors.csproj --configuration=Release "-p:FrameworkPathOverride=$NET40_REFS"
+
     - name: Package
       shell: bash
       run: |
-        mkdir -p pkg/WindBot/Decks
+        mkdir -p pkg/WindBot/Decks pkg/WindBot/Executors
         cp bin/Release/WindBot.exe bin/Release/WindBot.exe.config bin/Release/ExecutorBase.dll pkg/WindBot/
+        cp PREExecutors/bin/Release/PREExecutors.dll pkg/WindBot/Executors/
         cp bots.json pkg/WindBot/
-        cp Decks/AI_Silence.ydk pkg/WindBot/Decks/
-        ls -la pkg/WindBot bin/Release
+        cp Decks/AI_SilencePRE.ydk pkg/WindBot/Decks/
+        echo "SHA256 (confira com o arquivo baixado):"
+        sha256sum pkg/WindBot/WindBot.exe pkg/WindBot/ExecutorBase.dll pkg/WindBot/Executors/PREExecutors.dll
 
     - uses: actions/upload-artifact@v4
       with:
