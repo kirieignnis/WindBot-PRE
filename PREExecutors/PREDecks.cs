@@ -194,6 +194,40 @@ namespace WindBot.Game.AI.Decks
         }
     }
 
+    public static class YugiClassicIds
+    {
+        public const int CatapultTurtle = 95727991;
+        public const int Sangan = 26202165;
+        public const int MonsterRecovery = 93108433;
+        public const int MysticBox = 25774450;
+        public const int DoubleSpell = 24096228;
+        public const int DiffusionWaveMotion = 87880531;
+        public const int FinalAttackOrders = 52503575;
+        public const int Slifer = 10000020;
+        public const int KingsKnight = 64788463;
+        public const int QueensKnight = 25652259;
+        public const int JacksKnight = 90876561;
+        public const int Valkyrion = 75347539;
+        public const int Gandora = 64681432;
+        public const int GoldSarcophagus = 75500286;
+        public const int TiesOfTheBrethren = 40450317;
+        public const int WitchOfTheBlackForest = 78010363;
+        public const int DarkMagicCurtain = 99789342;
+        public const int MagicalDimension = 28553439;
+        public const int SilentMagicianLV4 = 73665146;
+        public const int SilentMagicianLV8 = 72443568;
+        public const int RedGadget = 86445415;
+        public const int GreenGadget = 41172955;
+        public const int YellowGadget = 13839120;
+        public const int BlackLusterSoldier = 5405694;
+        public const int MagicianOfBlackChaos = 30208479;
+        public const int GaiaTheFierceKnight = 6368038;
+        public const int GaiaDragonChampion = 66889139;
+        public const int CardOfSanctity = 42664989;
+        public const int UltimateOffering = 80604091;
+    }
+
+    // Yugi Classico: o Deck Inicial do Yugi (Starter Deck: Yugi), o deck do torneio do Pegasus.
     [Deck("PRE_YugiClassico", "AI_PRE_YugiClassico")]
     public class PREYugiClassicoExecutor : PREYugiBase
     {
@@ -201,25 +235,164 @@ namespace WindBot.Game.AI.Decks
 
         public PREYugiClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
-            Add(ExecutorType.SpSummon, YugiIds.ApprenticeIllusionMagician, ApprenticeSpSummon);
-            Add(ExecutorType.SpSummon, YugiIds.SilentSwordsman, SilentSwordsmanSpSummon);
-            Add(ExecutorType.Activate, YugiIds.IllusionMagic, IllusionMagic);
-            Add(ExecutorType.Activate, YugiIds.EyeOfTimaeus, EyeOfTimaeus);
-            Add(ExecutorType.Activate, YugiIds.SagesStone, SagesStone);
-            Add(ExecutorType.Activate, YugiIds.DarkMagicAttack, DarkMagicAttack);
-            Add(ExecutorType.Activate, YugiIds.ThousandKnives, ThousandKnives);
-            Add(ExecutorType.Activate, YugiIds.SilentSwordSlash, SilentSwordSlash);
-            Add(ExecutorType.MonsterSet, YugiIds.BigShieldGardna, MarkNS);
+            Add(ExecutorType.Activate, YugiClassicIds.UltimateOffering, () => false);
             RegisterCommon();
             RegisterGeneric();
+        }
+    }
+
+    // Yugi Inicial: o deck do vovo, com Exodia e o Blue-Eyes.
+    [Deck("PRE_YugiInicial", "AI_PRE_YugiInicial")]
+    public class PREYugiInicialExecutor : PREYugiBase
+    {
+        protected override string DeckTag { get { return "Yugi Inicial"; } }
+
+        public PREYugiInicialExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, YugiClassicIds.CatapultTurtle, CatapultTurtle);
+            Add(ExecutorType.Activate, YugiClassicIds.MonsterRecovery, () => false);
+            Add(ExecutorType.Activate, YugiClassicIds.MysticBox, MysticBox);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+
+        private bool CatapultTurtle()
+        {
+            // so quando o dano fecha o duelo
+            if (!MyMainPhase()) return false;
+            ClientCard ammo = Bot.GetMonsters().Where(c => c.IsFaceup() && c != Card).OrderByDescending(c => c.Attack).FirstOrDefault();
+            if (ammo == null || ammo.Attack / 2 < Enemy.LifePoints) return false;
+            AI.SelectCard(ammo);
+            return CanSpend(true);
+        }
+
+        private bool MysticBox()
+        {
+            if (!SpellOk() || Duel.Player != 0) return false;
+            ClientCard theirs = BestEnemyMonster();
+            ClientCard mine = Bot.GetMonsters().Where(c => c.IsFaceup()).OrderBy(c => MonsterValue(c)).FirstOrDefault();
+            if (theirs == null || mine == null || MonsterValue(mine) + 800 > MonsterValue(theirs)) return false;
+            AI.SelectCard(theirs);
+            AI.SelectNextCard(mine);
+            return true;
+        }
+
+        protected override IList<int> SearchPriority()
+        {
+            // Sangan e afins: primeiro as pecas de Exodia que faltam
+            List<int> l = ExodiaPieces.Where(id => !Bot.HasInHand(id)).ToList();
+            l.Add(YugiIds.DarkMagician);
+            return l;
+        }
+    }
+
+    [Deck("PRE_YugiBattleCity", "AI_PRE_YugiBattleCity")]
+    public class PREYugiBattleCityExecutor : PREYugiBase
+    {
+        protected override string DeckTag { get { return "Yugi Battle City"; } }
+
+        public PREYugiBattleCityExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, YugiClassicIds.DoubleSpell, () => false);
+            Add(ExecutorType.Activate, YugiClassicIds.DiffusionWaveMotion, DiffusionWaveMotion);
+            Add(ExecutorType.Activate, YugiClassicIds.FinalAttackOrders, FinalAttackOrders);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+
+        private bool DiffusionWaveMotion()
+        {
+            if (!SpellOk() || Duel.Player != 0 || Duel.Phase != DuelPhase.Main1 || Bot.LifePoints <= 2000) return false;
+            bool caster = Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsAttack() && c.HasRace(CardRace.SpellCaster) && c.Level >= 7 && !c.Attacked);
+            return caster && Enemy.GetMonsterCount() >= 2;
+        }
+
+        private bool FinalAttackOrders()
+        {
+            // obriga monstros em defesa a ficar em ataque: bom quando o oponente se esconde
+            return Enemy.GetMonsters().Count(c => c.IsDefense()) >= 1 && Duel.Player == 0 && Duel.Phase == DuelPhase.Main1;
+        }
+
+        protected override IList<int> SummonPriority()
+        {
+            List<int> l = new List<int> { YugiClassicIds.Slifer, YugiIds.DarkPaladin, YugiClassicIds.Valkyrion };
+            l.AddRange(base.SummonPriority());
+            return l;
+        }
+    }
+
+    // Yugi Cerimonial: o deck do Duelo Cerimonial contra o Atem (Silent Swordsman/Magician, Guerreiros Ima, Gadgets).
+    [Deck("PRE_YugiCerimonial", "AI_PRE_YugiCerimonial")]
+    public class PREYugiCerimonialExecutor : PREYugiBase
+    {
+        protected override string DeckTag { get { return "Yugi Cerimonial"; } }
+
+        public PREYugiCerimonialExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, YugiClassicIds.Gandora, Gandora);
+            Add(ExecutorType.Activate, YugiClassicIds.TiesOfTheBrethren, () => SpellOk() && MyMainPhase() && Bot.LifePoints > 4000 && Bot.GetMonsterCount() <= 2);
+            Add(ExecutorType.Activate, YugiIds.SilentSwordSlash, SilentSwordSlash);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+
+        private bool Gandora()
+        {
+            // paga metade dos PV e destroi tudo: so quando o oponente tem muito mais em campo
+            if (!MyMainPhase() || Bot.LifePoints < 2000) return false;
+            int mine = Bot.GetMonsters().Where(c => c != Card).Sum(c => MonsterValue(c)) + Bot.GetSpellCount() * 500;
+            int theirs = Enemy.GetMonsters().Sum(c => MonsterValue(c)) + Enemy.GetSpellCount() * 500;
+            return Enemy.GetFieldCount() >= 3 && theirs >= mine + 2500 && CanSpend(true);
+        }
+
+        protected override bool HasFloater()
+        {
+            return base.HasFloater() || Bot.GetMonsters().Any(c => IsFaceupOnField(c) && c.IsCode(YugiClassicIds.WitchOfTheBlackForest));
         }
 
         protected override IList<int> SearchPriority()
         {
             return new[] {
-                YugiIds.DarkMagician, YugiIds.DarkMagicalCircle, YugiIds.EternalSoul, YugiIds.MagicianNavigation,
-                YugiIds.ThousandKnives, YugiIds.DarkMagicAttack, YugiIds.IllusionMagic, YugiIds.SilentSwordsmanLV3, YugiIds.SilentSwordsman
+                YugiIds.SilentSwordsmanLV3, YugiClassicIds.SilentMagicianLV4, YugiClassicIds.RedGadget, YugiClassicIds.YellowGadget,
+                YugiClassicIds.GreenGadget, YugiClassicIds.Valkyrion, YugiClassicIds.Gandora
             };
+        }
+
+        protected override IList<int> SummonPriority()
+        {
+            return new[] {
+                YugiClassicIds.Valkyrion, YugiIds.SilentSwordsmanLV7, YugiClassicIds.SilentMagicianLV8, YugiClassicIds.Gandora,
+                YugiIds.BusterBlader, YugiIds.SilentSwordsmanLV5, YugiIds.SilentSwordsmanLV3, YugiClassicIds.SilentMagicianLV4
+            };
+        }
+    }
+
+    [Deck("PRE_YugiAtualizado", "AI_PRE_YugiAtualizado")]
+    public class PREYugiAtualizadoExecutor : PREYugiBase
+    {
+        protected override string DeckTag { get { return "Yugi Atualizado"; } }
+
+        public PREYugiAtualizadoExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, YugiClassicIds.DarkMagicCurtain, DarkMagicCurtain);
+            Add(ExecutorType.Activate, YugiIds.ThousandKnives, ThousandKnives);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+
+        private bool DarkMagicCurtain()
+        {
+            // metade dos PV por um Dark Magician do deck, antes da Invocacao-Normal do turno
+            if (!SpellOk() || !MyMainPhase() || NormalSummonedThisTurn || Bot.LifePoints < 3000) return false;
+            if (Bot.HasInHand(YugiIds.DarkMagician) || ControlsDM() || SeenCount(YugiIds.DarkMagician) >= 1) return false;
+            return Bot.GetMonsterCount() < 5;
+        }
+
+        protected override IList<int> SummonPriority()
+        {
+            List<int> l = new List<int> { YugiIds.DarkPaladin, YugiClassicIds.Valkyrion, YugiClassicIds.BlackLusterSoldier, YugiIds.DarkMagician };
+            l.AddRange(base.SummonPriority());
+            return l;
         }
     }
 

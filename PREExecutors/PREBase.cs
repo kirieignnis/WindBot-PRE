@@ -70,6 +70,14 @@ namespace WindBot.Game.AI.Decks
 
         protected PREBase(GameAI ai, Duel duel) : base(ai, duel) { }
 
+        /// <summary>As 5 pecas de Exodia: nunca Invocar, nunca descartar.</summary>
+        public static readonly int[] ExodiaPieces = { 33396948, 70903634, 7902349, 8124921, 44519536 };
+
+        protected bool IsExodia(ClientCard c)
+        {
+            return c != null && c.IsCode(ExodiaPieces);
+        }
+
         /// <summary>Nome curto do deck, usado no chat e no diario.</summary>
         protected abstract string DeckTag { get; }
 
@@ -278,6 +286,7 @@ namespace WindBot.Game.AI.Decks
         protected virtual int KeepValue(ClientCard c)
         {
             if (c == null) return 0;
+            if (IsExodia(c)) return 999;
             if (c.IsMonster()) return 30 + c.Attack / 100;
             if (c.IsCode(Common.PotOfGreed, Common.Raigeki, Common.MonsterReborn, Common.HarpiesFeatherDuster, Common.MirrorForce)) return 90;
             if (c.IsTrap()) return 50;
@@ -794,12 +803,7 @@ namespace WindBot.Game.AI.Decks
                 && Bot.GetSpells().Any(s => s.IsFaceup() && s.IsCode(card.Id) && s != card)) return false;
 
             if (equip)
-            {
-                ClientCard mine = Bot.GetMonsters().Where(c => c.IsFaceup()).OrderByDescending(c => c.Attack).FirstOrDefault();
-                if (mine == null) return false;
-                AI.SelectCard(mine);
-                return true;
-            }
+                return Bot.GetMonsters().Any(c => c.IsFaceup());
             if (destroys && targetsOpp && !t.Contains("all monsters"))
             {
                 if (Enemy.GetFieldCount() == 0) return false;
@@ -854,9 +858,9 @@ namespace WindBot.Game.AI.Decks
 
         protected bool GenericSummon()
         {
-            if (HasExecutorFor(ExecutorType.Summon, Card.Id)) return false;
+            if (HasExecutorFor(ExecutorType.Summon, Card.Id) || IsExodia(Card)) return false;
             if (Main != null && Main.SummonableCards.Any(c => c != Card && !HasExecutorFor(ExecutorType.Summon, c.Id)
-                && SummonScore(c) > SummonScore(Card) && SummonableNow(c)))
+                && !IsExodia(c) && SummonScore(c) > SummonScore(Card) && SummonableNow(c)))
                 return false;
             return SummonableNow(Card) && MarkNS();
         }
@@ -883,7 +887,7 @@ namespace WindBot.Game.AI.Decks
 
         protected bool GenericMonsterSet()
         {
-            if (HasExecutorFor(ExecutorType.MonsterSet, Card.Id)) return false;
+            if (HasExecutorFor(ExecutorType.MonsterSet, Card.Id) || IsExodia(Card)) return false;
             if (Card.Level > 4) return false;
             if (Card.Attack < 500 && Card.Defense < 1000 && !Card.HasType(CardType.Flip)) return false;
             return MarkNS();

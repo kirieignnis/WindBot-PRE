@@ -12,6 +12,30 @@
         "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     },
     {
+        "name": "Yugi Inicial (PRE)",
+        "deck": "PRE_YugiInicial",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yugi Battle City (PRE)",
+        "deck": "PRE_YugiBattleCity",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yugi Cerimonial (PRE)",
+        "deck": "PRE_YugiCerimonial",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yugi Atualizado (PRE)",
+        "deck": "PRE_YugiAtualizado",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
         "name": "Joey Clássico (PRE)",
         "deck": "PRE_JoeyClassico",
         "difficulty": 3,
