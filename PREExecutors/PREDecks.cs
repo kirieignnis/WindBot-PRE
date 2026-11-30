@@ -563,12 +563,30 @@ namespace WindBot.Game.AI.Decks
             return false;
         }
 
+        protected bool BlackStone()
+        {
+            if (Card.Location == CardLocation.Grave)
+                return MyMainPhase() && !Bot.HasInHand(JoeyIds.BlackStoneOfLegend);
+            if (!MyMainPhase() || Bot.GetMonsterCount() >= 5) return false;
+            AI.SelectCard(JoeyIds.RedEyesBlackDragon, JoeyIds.RedEyesBlackMetalDragon);
+            return CanSpend(true);
+        }
+
         protected bool BlackDragonsChick()
         {
             return Bot.HasInHand(JoeyIds.RedEyesBlackDragon) && CanSpend(false);
         }
     }
 
+    public static class JoeyExtraIds
+    {
+        public const int UltimateOffering = 80604091;
+        public const int EternalRest = 95051344;
+        public const int Gamble = 37313786;
+        public const int TimeMachine = 80987696;
+    }
+
+    // Joey Classico: o Deck Inicial do Joey (Starter Deck: Joey).
     [Deck("PRE_JoeyClassico", "AI_PRE_JoeyClassico")]
     public class PREJoeyClassicoExecutor : PREJoeyBase
     {
@@ -577,22 +595,87 @@ namespace WindBot.Game.AI.Decks
         public PREJoeyClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
             Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
-            Add(ExecutorType.Activate, JoeyIds.GracefulDice, GracefulDice);
-            Add(ExecutorType.Activate, JoeyIds.SkullDice, SkullDice);
-            Add(ExecutorType.Activate, JoeyIds.InfernoFireBlast, InfernoFireBlast);
             Add(ExecutorType.Activate, JoeyIds.ShieldAndSword, () => false);
-            Add(ExecutorType.Activate, JoeyIds.BlackDragonsChick, BlackDragonsChick);
+            Add(ExecutorType.Activate, JoeyExtraIds.UltimateOffering, () => false);
+            Add(ExecutorType.Activate, JoeyExtraIds.EternalRest, () => false);
             RegisterCommon();
             RegisterGeneric();
         }
     }
 
+    // Joey Inicial: o deck do torneio do Pegasus (as duas listas da temporada 1 juntas).
+    [Deck("PRE_JoeyInicial", "AI_PRE_JoeyInicial")]
+    public class PREJoeyInicialExecutor : PREJoeyBase
+    {
+        protected override string DeckTag { get { return "Joey Inicial"; } }
+
+        public PREJoeyInicialExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
+            Add(ExecutorType.Activate, JoeyIds.ShieldAndSword, () => false);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
+    [Deck("PRE_JoeyBattleCity", "AI_PRE_JoeyBattleCity")]
+    public class PREJoeyBattleCityExecutor : PREJoeyBase
+    {
+        protected override string DeckTag { get { return "Joey Battle City"; } }
+
+        public PREJoeyBattleCityExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
+            Add(ExecutorType.Activate, JoeyIds.GracefulDice, GracefulDice);
+            Add(ExecutorType.Activate, JoeyIds.SkullDice, SkullDice);
+            Add(ExecutorType.Activate, JoeyIds.ShieldAndSword, () => false);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
+    // Joey Moderno: Jinzo, Gearfried e Red-Eyes com as cartas de sorte.
     [Deck("PRE_JoeyModerno", "AI_PRE_JoeyModerno")]
     public class PREJoeyModernoExecutor : PREJoeyBase
     {
         protected override string DeckTag { get { return "Joey Moderno"; } }
 
         public PREJoeyModernoExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
+            Add(ExecutorType.Activate, JoeyIds.GracefulDice, GracefulDice);
+            Add(ExecutorType.Activate, JoeyIds.SkullDice, SkullDice);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
+    // Joey Atualizado: o deck da Battle City com reforcos modernos.
+    [Deck("PRE_JoeyAtualizado", "AI_PRE_JoeyAtualizado")]
+    public class PREJoeyAtualizadoExecutor : PREJoeyBase
+    {
+        protected override string DeckTag { get { return "Joey Atualizado"; } }
+
+        public PREJoeyAtualizadoExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
+            Add(ExecutorType.Activate, JoeyIds.GracefulDice, GracefulDice);
+            Add(ExecutorType.Activate, JoeyIds.SkullDice, SkullDice);
+            Add(ExecutorType.Activate, JoeyIds.InfernoFireBlast, InfernoFireBlast);
+            Add(ExecutorType.Activate, JoeyIds.ShieldAndSword, () => false);
+            Add(ExecutorType.Activate, JoeyIds.BlackStoneOfLegend, BlackStone);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
+    // Joey Red-Eyes: o deck focado no motor moderno dos Red-Eyes.
+    [Deck("PRE_JoeyRedEyes", "AI_PRE_JoeyRedEyes")]
+    public class PREJoeyRedEyesExecutor : PREJoeyBase
+    {
+        protected override string DeckTag { get { return "Joey Red-Eyes"; } }
+
+        public PREJoeyRedEyesExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
             Add(ExecutorType.Activate, JoeyIds.TimeWizard, TimeWizard);
             Add(ExecutorType.Activate, JoeyIds.GracefulDice, GracefulDice);
@@ -604,16 +687,6 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, JoeyIds.CardsOfTheRedStone, () => SpellOk() && Bot.Hand.Count(c => c.IsCode(JoeyIds.RedEyesBlackDragon)) >= 1);
             RegisterCommon();
             RegisterGeneric();
-        }
-
-        private bool BlackStone()
-        {
-            if (Card.Location == CardLocation.Grave)
-                return MyMainPhase() && !Bot.HasInHand(JoeyIds.BlackStoneOfLegend);
-            // tributa para trazer um Red-Eyes do deck: vale a Energia
-            if (!MyMainPhase() || Bot.GetMonsterCount() >= 5) return false;
-            AI.SelectCard(JoeyIds.RedEyesBlackDragon, JoeyIds.RedEyesBlackMetalDragon);
-            return CanSpend(true);
         }
     }
 
@@ -733,6 +806,28 @@ namespace WindBot.Game.AI.Decks
         }
     }
 
+    public static class KaibaExtraIds
+    {
+        public const int SilentDoom = 42534368;
+        public const int VirusCannon = 54591086;
+        public const int SpellAbsorption = 51481927;
+        public const int DimensionFusion = 23557835;
+        public const int KingOfD = 8978197;
+    }
+
+    // Kaiba Inicial: o deck do torneio do Pegasus.
+    [Deck("PRE_KaibaInicial", "AI_PRE_KaibaInicial")]
+    public class PREKaibaInicialExecutor : PREKaibaBase
+    {
+        protected override string DeckTag { get { return "Kaiba Inicial"; } }
+
+        public PREKaibaInicialExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
     [Deck("PRE_KaibaClassico", "AI_PRE_KaibaClassico")]
     public class PREKaibaClassicoExecutor : PREKaibaBase
     {
@@ -741,10 +836,32 @@ namespace WindBot.Game.AI.Decks
         public PREKaibaClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
             Add(ExecutorType.Activate, KaibaIds.FluteOfSummoningDragon, Flute);
-            Add(ExecutorType.Activate, KaibaIds.BurstStream, BurstStream);
             Add(ExecutorType.Activate, KaibaIds.CostDown, CostDown);
-            Add(ExecutorType.Activate, KaibaIds.Kaibaman, Kaibaman);
             Add(ExecutorType.Summon, KaibaIds.LordOfD, () => Bot.HasInHand(KaibaIds.FluteOfSummoningDragon) && MarkNS());
+            Add(ExecutorType.Activate, KaibaExtraIds.VirusCannon, () => Enemy.GetSpellCount() >= 2 && (OpponentChaining() || (Duel.Player == 1 && Duel.Phase == DuelPhase.End)));
+            RegisterCommon();
+            RegisterGeneric();
+        }
+
+        protected override IList<int> SummonPriority()
+        {
+            List<int> l = new List<int> { 10000000 };
+            l.AddRange(base.SummonPriority());
+            return l;
+        }
+    }
+
+    // Kaiba Atualizado: a Battle City (Dragao do Trovao, XYZ, Kaiser) com cartas novas.
+    [Deck("PRE_KaibaAtualizado", "AI_PRE_KaibaAtualizado")]
+    public class PREKaibaAtualizadoExecutor : PREKaibaBase
+    {
+        protected override string DeckTag { get { return "Kaiba Atualizado"; } }
+
+        public PREKaibaAtualizadoExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, KaibaIds.FluteOfSummoningDragon, Flute);
+            Add(ExecutorType.Summon, KaibaExtraIds.KingOfD, () => Bot.HasInHand(KaibaIds.FluteOfSummoningDragon) && MarkNS());
+            Add(ExecutorType.Activate, KaibaExtraIds.DimensionFusion, () => SpellOk() && MyMainPhase() && Bot.LifePoints > 4000 && Bot.Banished.Count(c => c.IsMonster()) >= 2);
             RegisterCommon();
             RegisterGeneric();
         }
@@ -758,18 +875,9 @@ namespace WindBot.Game.AI.Decks
         public PREKaibaModernoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
             Add(ExecutorType.Activate, KaibaIds.BurstStream, BurstStream);
-            Add(ExecutorType.Activate, KaibaIds.Majesty, Majesty);
-            Add(ExecutorType.Activate, KaibaIds.CardsOfConsonance, () => SpellOk() && Bot.Hand.Any(c => c.IsCode(KaibaIds.WhiteStoneOfLegend, KaibaIds.WhiteStoneOfAncients, KaibaIds.SageWithEyesOfBlue, KaibaIds.MaidenWithEyesOfBlue)));
             Add(ExecutorType.Summon, KaibaIds.SageWithEyesOfBlue, MarkNS);
             RegisterCommon();
             RegisterGeneric();
-        }
-
-        private bool Majesty()
-        {
-            if (Card.Location == CardLocation.Grave) return MyMainPhase();
-            if (Enemy.GetFieldCount() == 0) return false;
-            return OpponentChaining() || AttackerIsThreat() || (Duel.Player == 1 && Duel.Phase == DuelPhase.End) || (Duel.Player == 0 && Duel.Phase == DuelPhase.Main1);
         }
     }
 
