@@ -3,7 +3,7 @@
         "name": "Silence (PRE)",
         "deck": "Silence",
         "difficulty": 3,
-        "masterRules": [ 3, 4, 5 ]
+        "masterRules": [ 1, 2, 3, 4, 5 ]
     },
     {
         "name": "ABC-Dragon Buster",
