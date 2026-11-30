@@ -881,6 +881,20 @@ namespace WindBot.Game.AI.Decks
         }
     }
 
+    // Kaiba Moderno Completo: a lista de 60 cartas (ygoprodeck 512910).
+    [Deck("PRE_KaibaModernoCompleto", "AI_PRE_KaibaModernoCompleto")]
+    public class PREKaibaModernoCompletoExecutor : PREKaibaBase
+    {
+        protected override string DeckTag { get { return "Kaiba Moderno Completo"; } }
+
+        public PREKaibaModernoCompletoExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, KaibaIds.BurstStream, BurstStream);
+            RegisterCommon();
+            RegisterGeneric();
+        }
+    }
+
     // =========================================================================
     //  Mai Valentine (Harpias)
     // =========================================================================

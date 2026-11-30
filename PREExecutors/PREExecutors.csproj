@@ -27,6 +27,7 @@
     <Compile Include="SilenceExecutor.cs" />
     <Compile Include="PREBase.cs" />
     <Compile Include="PREDecks.cs" />
+    <Compile Include="PREAutoDecks.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ExecutorBase\ExecutorBase.csproj">

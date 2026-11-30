@@ -875,6 +875,8 @@ namespace WindBot.Game.AI.Decks
                 return true;
             }
             int tributes = c.Level >= 7 ? 2 : 1;
+            string ct = Text(c);
+            if (ct.Contains("3 tributes") || ct.Contains("3 monsters") && ct.Contains("normal summon")) tributes = 3;
             List<ClientCard> fodder = Bot.GetMonsters().Where(m => MonsterValue(m) <= MonsterValue(c) - 500).ToList();
             return fodder.Count >= tributes;
         }
@@ -970,6 +972,18 @@ namespace WindBot.Game.AI.Decks
                     return CardPosition.FaceUpDefence;
             }
             return base.OnSelectPosition(cardId, positions);
+        }
+    }
+
+    /// <summary>Base dos decks com IA gerada: motor generico + prioridades por deck.</summary>
+    public abstract class PREAutoBase : PREBase
+    {
+        protected PREAutoBase(GameAI ai, Duel duel) : base(ai, duel) { }
+
+        protected void RegisterAll()
+        {
+            RegisterCommon();
+            RegisterGeneric();
         }
     }
 }

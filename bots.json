@@ -102,8 +102,254 @@
         "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     },
     {
+        "name": "Kaiba Moderno Completo (PRE)",
+        "deck": "PRE_KaibaModernoCompleto",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
         "name": "Mai Valentine (PRE)",
         "deck": "PRE_Mai",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tea Clássico (PRE)",
+        "deck": "PRE_TeaClassico",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tea Atualizado (PRE)",
+        "deck": "PRE_TeaAtualizado",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tea Moderno (PRE)",
+        "deck": "PRE_TeaModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tearlaments (PRE)",
+        "deck": "PRE_Tearlaments",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Marik Ishtar Clássico (PRE)",
+        "deck": "PRE_MarikIshtarSliferERevivalJam",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Marik Ishtar Moderno (PRE)",
+        "deck": "PRE_MarikIshtarSliferModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yami Marik Clássico (PRE)",
+        "deck": "PRE_YamiMarikRa",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yami Marik Moderno (PRE)",
+        "deck": "PRE_YamiMarikRaModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yami Bakura Clássico (PRE)",
+        "deck": "PRE_YamiBakuraDestinyBoard",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yami Bakura Moderno (PRE)",
+        "deck": "PRE_YamiBakuraDestinyBoardModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Ryou Bakura - Diabound (PRE)",
+        "deck": "PRE_RyouBakuraDiabound",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Black Luster Soldier (PRE)",
+        "deck": "PRE_TemaBlackLusterSoldier",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Blue-Eyes Shining Dragon (PRE)",
+        "deck": "PRE_TemaBlueEyesShiningDragon",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Cavaleiros (PRE)",
+        "deck": "PRE_TemaCavaleirosQueenKingJack",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Dark Magician of Chaos (PRE)",
+        "deck": "PRE_TemaDarkMagicianOfChaos",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Dark Paladin e Buster Blader (PRE)",
+        "deck": "PRE_TemaDarkPaladinEBusterBlader",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Exodia (PRE)",
+        "deck": "PRE_TemaExodia",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Noble Knights (PRE)",
+        "deck": "PRE_TemaNobleKnights",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Obelisk (PRE)",
+        "deck": "PRE_TemaObeliskTheTormentor",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Tema: Tyrant Dragon (PRE)",
+        "deck": "PRE_TemaTyrantDragon",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "LV: Armed Dragon (PRE)",
+        "deck": "PRE_LVArmedDragon",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "LV: Clássicos Mistos (PRE)",
+        "deck": "PRE_LVClassicosMistos",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "LV: Horus (PRE)",
+        "deck": "PRE_LVHorusTheBlackFlameDragon",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "LV: Winged Kuriboh (PRE)",
+        "deck": "PRE_LVWingedKuriboh",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Jaden - Elemental HERO (PRE)",
+        "deck": "PRE_JadenElementalHERO",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Zane - Cyber Dragon (PRE)",
+        "deck": "PRE_ZaneCyberDragon",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yusei - Synchron Stardust (PRE)",
+        "deck": "PRE_YuseiSynchronStardust",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Jack - Red Dragon Archfiend (PRE)",
+        "deck": "PRE_JackRedDragonArchfiend",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Crow - Blackwing (PRE)",
+        "deck": "PRE_CrowBlackwing",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Amazoness (PRE)",
+        "deck": "PRE_Amazoness",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Dark Magician Girls (PRE)",
+        "deck": "PRE_DarkMagicianGirls",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Dracotail (PRE)",
+        "deck": "PRE_Dracotail",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Dragonmaid (PRE)",
+        "deck": "PRE_Dragonmaid",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Elfnote (PRE)",
+        "deck": "PRE_Elfnote",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Fairy Tail (PRE)",
+        "deck": "PRE_FairyTail",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Mikanko (PRE)",
+        "deck": "PRE_Mikanko",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Ritual Beast (PRE)",
+        "deck": "PRE_RitualBeast",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Valkyrie (PRE)",
+        "deck": "PRE_Valkyrie",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Vampiros (PRE)",
+        "deck": "PRE_Vampiros",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Voiceless Voice (PRE)",
+        "deck": "PRE_VoicelessVoice",
         "difficulty": 3,
         "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     },
