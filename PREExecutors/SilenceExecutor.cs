@@ -829,6 +829,8 @@ namespace WindBot.Game.AI.Decks
             ClientCard t = PickTribute(c => c.HasRace(CardRace.Warrior));
             if (t == null || t.Attack > 1500) return false;
             if (Bot.HasInHand(CardId.SilentFighter)) return false; // tributo e melhor gasto no Fighter
+            // sem Energia para negar/trazer o proximo depois, ele vira so um 1000 ATK
+            if (Left < 2) return false;
             if (!CanSpend(false)) return false;
             AI.SelectCard(t);
             return true;
@@ -841,6 +843,7 @@ namespace WindBot.Game.AI.Decks
             if (Bot.HasInHand(CardId.SilentFighter)) return false;
             int atkAfter = 500 * (Bot.GetHandCount() - 1);
             if (atkAfter <= t.Attack && t.IsCode(CardId.MagicianZero)) return false;
+            if (Left < 2 && atkAfter < 2000) return false;
             if (!CanSpend(false)) return false;
             AI.SelectCard(t);
             return true;
@@ -968,13 +971,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB6] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB7] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB6] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB7] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
