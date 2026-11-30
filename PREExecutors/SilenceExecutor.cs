@@ -167,7 +167,10 @@ namespace WindBot.Game.AI.Decks
             return () =>
             {
                 bool r = f();
-                if (r) Log(label + ": " + (Card == null ? "?" : (Card.Name ?? ("#" + Card.Id))) + " (desc " + ActivateDescription + ")");
+                if (r || label == "Activate")
+                    Log(label + (r ? " SIM: " : " nao: ") + (Card == null ? "?" : (Card.Name ?? ("#" + Card.Id)))
+                        + " (desc " + ActivateDescription + ", local " + (Card == null ? "?" : Card.Location.ToString())
+                        + ", energia " + Left + ", reserva " + Reserve() + ")");
                 return r;
             };
         }
@@ -947,13 +950,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB5] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB5b] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB5] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB5b] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
