@@ -1,0 +1,46 @@
+name: Build WindBot-PRE (Windows)
+on:
+  push:
+    branches: [ pre ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+
+    # O WindBot do EDOPro 41.0.2 mira o .NET Framework 4.0. O windows-2022 nao traz esse
+    # pacote de referencia, entao baixamos os "reference assemblies" oficiais pelo NuGet.
+    - name: Get .NET Framework 4.0 reference assemblies
+      shell: bash
+      run: |
+        nuget install Microsoft.NETFramework.ReferenceAssemblies.net40 -Version 1.0.3 -OutputDirectory refs
+        echo "NET40_REFS=$(cygpath -w "$PWD/refs/Microsoft.NETFramework.ReferenceAssemblies.net40.1.0.3/build/.NETFramework/v4.0")" >> $GITHUB_ENV
+
+    - name: Build (target 4.0, igual ao WindBot original)
+      id: build40
+      continue-on-error: true
+      shell: bash
+      run: |
+        dotnet build WindBot.csproj --configuration=Release "-p:FrameworkPathOverride=$NET40_REFS"
+
+    - name: Build (fallback .NET 4.8)
+      if: steps.build40.outcome == 'failure'
+      shell: bash
+      run: |
+        dotnet build WindBot.csproj --configuration=Release -p:TargetFrameworkVersion=v4.8
+
+    - name: Package
+      shell: bash
+      run: |
+        mkdir -p pkg/WindBot/Decks
+        cp bin/Release/WindBot.exe bin/Release/WindBot.exe.config bin/Release/ExecutorBase.dll pkg/WindBot/
+        cp bots.json pkg/WindBot/
+        cp Decks/AI_Silence.ydk pkg/WindBot/Decks/
+        ls -la pkg/WindBot bin/Release
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: WindBot-PRE
+        path: pkg/WindBot

@@ -26,6 +26,11 @@ namespace WindBot.Game
         public IList<ClientCard> LastSummonedCards { get; set; }
         public bool MainPhaseEnd { get; set; }
 
+        // PRE: "Lei da Energia" (init.lua). Energy[p] = activations left for player p (-1 = unknown).
+        // Filled from the HINT_SKILL energy indicator cards 999000100..999000115.
+        public int[] Energy { get; private set; }
+        public bool EnergyRule { get; set; }
+
         public Duel()
         {
             Fields = new ClientField[2];
@@ -39,6 +44,8 @@ namespace WindBot.Game
             LastSummonPlayer = -1;
             SummoningCards = new List<ClientCard>();
             LastSummonedCards = new List<ClientCard>();
+            Energy = new int[] { -1, -1 };
+            EnergyRule = false;
         }
 
         public void Clear()

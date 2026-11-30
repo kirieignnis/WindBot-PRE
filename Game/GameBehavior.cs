@@ -406,6 +406,15 @@ namespace WindBot.Game
             {
                 _select_hint = data;
             }
+            if (type == 200) // HINT_SKILL: PRE "Lei da Energia" indicator
+            {
+                const long ENERGY_BASE = 999000100;
+                if (data >= ENERGY_BASE && data <= ENERGY_BASE + 15)
+                {
+                    _duel.EnergyRule = true;
+                    _duel.Energy[GetLocalPlayer(player)] = (int)(data - ENERGY_BASE);
+                }
+            }
         }
 
         private void OnStart(BinaryReader packet)

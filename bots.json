@@ -1,5 +1,11 @@
 [
     {
+        "name": "Silence (PRE)",
+        "deck": "Silence",
+        "difficulty": 3,
+        "masterRules": [ 3, 4, 5 ]
+    },
+    {
         "name": "ABC-Dragon Buster",
         "deck": "ABC",
         "difficulty": 3,
