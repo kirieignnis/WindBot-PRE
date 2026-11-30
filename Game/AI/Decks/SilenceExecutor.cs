@@ -839,6 +839,25 @@ namespace WindBot.Game.AI.Decks
             base.OnNewTurn();
         }
 
+        private bool EnergyAnnounced = false;
+
+        public override void OnNewPhase()
+        {
+            base.OnNewPhase();
+            if (EnergyAnnounced || Duel.Phase != DuelPhase.Main1 || Duel.Player != 0) return;
+            if (Duel.EnergyRule)
+            {
+                EnergyAnnounced = true;
+                AI._dialogs.SendText("[PRE] Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                    + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
+            }
+            else if (Duel.Turn >= 3)
+            {
+                EnergyAnnounced = true;
+                AI._dialogs.SendText("[PRE] Lei da Energia nao detectada: jogando sem limite.");
+            }
+        }
+
         public override CardPosition OnSelectPosition(int cardId, IList<CardPosition> positions)
         {
             if (cardId == CardId.Stronghold && Duel.Player == 1)

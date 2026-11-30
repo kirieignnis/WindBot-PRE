@@ -160,6 +160,13 @@ namespace WindBot.Game.AI
             InternalSendMessage(_chaining, card);
         }
 
+        // PRE: mensagem livre no chat
+        public void SendText(string message)
+        {
+            if (!string.IsNullOrEmpty(message))
+                Chat(message, false);
+        }
+
         private void InternalSendMessage(IList<string> array, params object[] opts)
         {
             string message = string.Format(array[Rand.Next(array.Count)], opts);
