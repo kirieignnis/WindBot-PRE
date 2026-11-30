@@ -83,39 +83,6 @@ namespace WindBot.Game.AI.Decks
         public PRERyouBakuraDiaboundExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
     }
 
-    [Deck("PRE_TeaClassico", "AI_PRE_TeaClassico")]
-    public class PRETeaClassicoExecutor : PREAutoBase
-    {
-        protected override string DeckTag { get { return "Tea Classico"; } }
-        private static readonly int[] Summ = { 32751480, 56413937, 38033121, 35565537, 4179849, 81686058 };
-        private static readonly int[] Search = { 38033121, 69140098, 35565537, 4179849, 81686058, 16899564, 93013676, 79629370, 90147755, 93221206, 68401546, 82085619, 17968114, 38942059, 53493204, 27132350, 60694662, 99030164, 37160778, 57935140 };
-        protected override IList<int> SummonPriority() { return Summ; }
-        protected override IList<int> SearchPriority() { return Search; }
-        public PRETeaClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
-    }
-
-    [Deck("PRE_TeaAtualizado", "AI_PRE_TeaAtualizado")]
-    public class PRETeaAtualizadoExecutor : PREAutoBase
-    {
-        protected override string DeckTag { get { return "Tea Atualizado"; } }
-        private static readonly int[] Summ = { 21175632, 32751480, 46986414, 6740720, 38033121, 35565537, 57579381, 78010363 };
-        private static readonly int[] Search = { 78010363, 82085619, 38142739, 46986414, 6740720, 38033121, 69140098, 35565537, 57579381, 16899564, 93013676, 79629370, 90147755, 93221206, 68401546, 13039848, 27132350, 60694662, 84080938, 99030164 };
-        protected override IList<int> SummonPriority() { return Summ; }
-        protected override IList<int> SearchPriority() { return Search; }
-        public PRETeaAtualizadoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
-    }
-
-    [Deck("PRE_TeaModerno", "AI_PRE_TeaModerno")]
-    public class PRETeaModernoExecutor : PREAutoBase
-    {
-        protected override string DeckTag { get { return "Tea Moderno"; } }
-        private static readonly int[] Summ = { 59400890, 69514125, 37706769, 79606837, 85314178, 38999506, 6740720, 46986414, 73891874, 38033121, 35565537, 45796834, 67853262, 89055154, 21744288, 29439831, 95245544, 77683371, 64756282 };
-        private static readonly int[] Search = { 89055154, 21744288, 29439831, 95245544, 77683371, 64756282, 41350417, 50755, 85314178, 38999506, 6740720, 46986414, 73891874, 38033121, 35565537, 53666449, 80304126, 32296881, 45796834, 93013676 };
-        protected override IList<int> SummonPriority() { return Summ; }
-        protected override IList<int> SearchPriority() { return Search; }
-        public PRETeaModernoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
-    }
-
     [Deck("PRE_TemaBlackLusterSoldier", "AI_PRE_TemaBlackLusterSoldier")]
     public class PRETemaBlackLusterSoldierExecutor : PREAutoBase
     {

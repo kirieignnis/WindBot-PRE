@@ -748,6 +748,9 @@ namespace WindBot.Game.AI.Decks
                 return true;
             }
 
+            // efeitos que levam a mao inteira: so com a mao vazia
+            if ((t.Contains("entire hand") || t.Contains("your whole hand")) && Bot.Hand.Count(h => h != card) > 0) return false;
+
             // custos de vida
             if (t.Contains("pay ") && Bot.LifePoints <= 2000) return false;
 
@@ -803,7 +806,7 @@ namespace WindBot.Game.AI.Decks
                 && Bot.GetSpells().Any(s => s.IsFaceup() && s.IsCode(card.Id) && s != card)) return false;
 
             if (equip)
-                return Bot.GetMonsters().Any(c => c.IsFaceup());
+                return HasOwnEquipTarget(card, t);
             if (destroys && targetsOpp && !t.Contains("all monsters"))
             {
                 if (Enemy.GetFieldCount() == 0) return false;
@@ -813,6 +816,41 @@ namespace WindBot.Game.AI.Decks
             if (burn || gamble || draws || searches || summons) return true;
             // padrao: usa magias no Main Phase 1; efeitos de monstro so se sobra Energia
             return !monster || CanSpend(false);
+        }
+
+        private static readonly Dictionary<string, CardRace> RaceWords = new Dictionary<string, CardRace>
+        {
+            { "spellcaster", CardRace.SpellCaster }, { "fairy", CardRace.Fairy }, { "dragon", CardRace.Dragon },
+            { "beast-warrior", CardRace.BestWarrior }, { "warrior", CardRace.Warrior }, { "fiend", CardRace.Fiend },
+            { "zombie", CardRace.Zombie }, { "machine", CardRace.Machine }, { "winged beast", CardRace.WindBeast },
+            { "beast", CardRace.Beast }, { "insect", CardRace.Insect }, { "plant", CardRace.Plant },
+            { "aqua", CardRace.Aqua }, { "pyro", CardRace.Pyro }, { "rock", CardRace.Rock }, { "thunder", CardRace.Thunder },
+            { "reptile", CardRace.Reptile }, { "dinosaur", CardRace.Dinosaur }, { "fish", CardRace.Fish }
+        };
+        private static readonly Dictionary<string, CardAttribute> AttrWords = new Dictionary<string, CardAttribute>
+        {
+            { "light", CardAttribute.Light }, { "dark", CardAttribute.Dark }, { "earth", CardAttribute.Earth },
+            { "water", CardAttribute.Water }, { "fire", CardAttribute.Fire }, { "wind", CardAttribute.Wind }
+        };
+
+        /// <summary>Ha um monstro meu, virado para cima, que pode receber este Equipamento?</summary>
+        protected bool HasOwnEquipTarget(ClientCard card, string t)
+        {
+            System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(t,
+                @"(?:equip only to an? |^an? )([a-z\- ]+?)(?:-type)? monster");
+            string restr = m.Success ? m.Groups[1].Value.Trim() : "";
+            return Bot.GetMonsters().Any(c =>
+            {
+                if (!c.IsFaceup()) return false;
+                foreach (string w in restr.Split(' '))
+                {
+                    string word = w.Replace("-type", "");
+                    if (AttrWords.ContainsKey(word) && !c.HasAttribute(AttrWords[word])) return false;
+                }
+                foreach (KeyValuePair<string, CardRace> r in RaceWords)
+                    if (restr.Contains(r.Key)) return c.HasRace(r.Value);
+                return true;
+            });
         }
 
         protected void SelectEnemyTarget()
@@ -967,7 +1005,11 @@ namespace WindBot.Game.AI.Decks
             if (d != null)
             {
                 if (d.Attack <= 1000 && d.Defense >= d.Attack) return CardPosition.FaceUpDefence;
-                if (Duel.Player == 1) return d.Defense > d.Attack ? CardPosition.FaceUpDefence : CardPosition.FaceUpAttack;
+                if (Duel.Player == 1)
+                {
+                    if (Enemy.GetMonsters().Any(e => e.IsFaceup() && e.Attack >= d.Attack)) return CardPosition.FaceUpDefence;
+                    return d.Defense > d.Attack ? CardPosition.FaceUpDefence : CardPosition.FaceUpAttack;
+                }
                 if (Util.IsAllEnemyBetterThanValue(d.Attack, true) && Enemy.GetMonsterCount() > 0 && d.Defense >= d.Attack)
                     return CardPosition.FaceUpDefence;
             }

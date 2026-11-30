@@ -896,6 +896,151 @@ namespace WindBot.Game.AI.Decks
     }
 
     // =========================================================================
+    //  Tea Gardner
+    // =========================================================================
+
+    public static class TeaIds
+    {
+        public const int WitchcrafterPittore = 95245544;
+        public const int WitchcrafterGenni = 64756282;
+        public const int WitchcrafterSchmietta = 21744288;
+        public const int FireSorcerer = 27132350;
+        public const int DarkMagicalCurtain = 41350417;
+        public const int JudgmentOfThePharaoh = 55948544;
+        public const int DarkBurningAttack = 49702428;
+        public const int DarkBurningMagic = 75190122;
+        public const int CosmoQueenPrayers = 85314178;
+        public const int CosmoQueen = 38999506;
+        public const int DarkMagician = 46986414;
+        public const int DarkMagicianGirl = 38033121;
+        public const int DarkMagicianOfDestruction = 59400890;
+        public const int Seiyaryu = 6740720;
+        public const int WhiteHornedDragon = 73891874;
+        public const int StJoan = 21175632;
+        public const int MysticalSand = 32751480;
+        public const int DarkWitch = 35565537;
+        public const int MagiciansValkyria = 80304126;
+        public const int MahaVailoHeavens = 45796834;
+        public const int YuJoFriendship = 81332143;
+        public const int Unity = 14731897;
+        public const int MagicianOfFaith = 31560081;
+    }
+
+    public abstract class PRETeaBase : PREBase
+    {
+        protected PRETeaBase(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            Add(ExecutorType.Activate, TeaIds.WitchcrafterPittore, Witchcrafter);
+            Add(ExecutorType.Activate, TeaIds.WitchcrafterGenni, Witchcrafter);
+            Add(ExecutorType.Activate, TeaIds.WitchcrafterSchmietta, Witchcrafter);
+            Add(ExecutorType.Activate, TeaIds.DarkMagicalCurtain, DarkMagicalCurtain);
+            Add(ExecutorType.Activate, TeaIds.JudgmentOfThePharaoh, JudgmentOfThePharaoh);
+            // Fire Sorcerer: o FLIP bane 2 cartas aleatorias da minha mao; so com a mao quase vazia
+            Add(ExecutorType.MonsterSet, TeaIds.FireSorcerer, () => Bot.Hand.Count <= 2 && MarkNS());
+            Add(ExecutorType.Repos, TeaIds.FireSorcerer, () => Card.IsFaceup() ? DefaultMonsterRepos() : Bot.Hand.Count <= 1);
+            Add(ExecutorType.Summon, TeaIds.FireSorcerer, () => false);
+        }
+
+        private bool HasWitchcrafterInHand(ClientCard except)
+        {
+            return Bot.Hand.Any(c => c != except && c.Name != null && c.Name.Contains("Witchcrafter"));
+        }
+
+        private bool Witchcrafter()
+        {
+            if (Card.Location == CardLocation.Grave)
+            {
+                // Pittore: compra 1 e depois precisa mandar um Witchcrafter da mao, senao bane a mao inteira
+                if (Card.IsCode(TeaIds.WitchcrafterPittore))
+                    return HasWitchcrafterInHand(null) || Bot.Hand.Count == 0;
+                return false; // Schmietta/Genni no cemiterio dependem de Magias Witchcrafter que o deck nao usa
+            }
+            // no campo: Tributa este card e descarta 1 Magia para trazer outro Witchcrafter do deck
+            if (!MyMainPhase() || Left < 2) return false;
+            ClientCard junk = Bot.Hand.Where(c => c.IsSpell()).OrderBy(c => KeepValue(c)).FirstOrDefault();
+            if (junk == null || KeepValue(junk) > 45) return false;
+            AI.SelectCard(junk);
+            AI.SelectNextCard(TeaIds.WitchcrafterSchmietta, TeaIds.WitchcrafterGenni, TeaIds.WitchcrafterPittore);
+            return CanSpend(false);
+        }
+
+        private bool ControlsCode(int id)
+        {
+            return Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(id));
+        }
+
+        private bool DarkMagicalCurtain()
+        {
+            // os dois jogadores Invocam 1 Mago das Trevas: so quando eu ganho mais do que o oponente
+            if (!SpellOk() || !MyMainPhase() || Bot.GetMonsterCount() >= 5) return false;
+            if (ControlsCode(TeaIds.DarkMagician) && ControlsCode(TeaIds.DarkMagicianGirl)) return false;
+            return Enemy.GetMonsterCount() <= Bot.GetMonsterCount() + 1;
+        }
+
+        private bool JudgmentOfThePharaoh()
+        {
+            if (Bot.LifePoints <= 2000) return false;
+            bool yujo = Bot.Graveyard.Any(c => c.IsCode(TeaIds.YuJoFriendship));
+            bool unity = Bot.Graveyard.Any(c => c.IsCode(TeaIds.Unity));
+            if (!yujo && !unity) return false;
+            // no turno do oponente, trava as Invocacoes/efeitos (Yu-Jo) ou as Magias/Armadilhas (Unity)
+            if (Duel.Player == 1) return Duel.Phase == DuelPhase.Main1 || Duel.Phase == DuelPhase.Standby;
+            return MyMainPhase() && unity && Enemy.GetSpellCount() >= 2;
+        }
+
+        protected override int KeepValue(ClientCard c)
+        {
+            if (c == null) return 0;
+            if (c.IsCode(TeaIds.JudgmentOfThePharaoh)
+                && !Bot.Graveyard.Any(g => g.IsCode(TeaIds.YuJoFriendship) || g.IsCode(TeaIds.Unity))) return 15;
+            if (c.IsCode(TeaIds.DarkBurningMagic) && !ControlsCode(TeaIds.DarkMagician)) return 25;
+            if (c.IsCode(TeaIds.DarkBurningAttack) && !ControlsCode(TeaIds.DarkMagicianGirl)) return 35;
+            if (c.IsCode(TeaIds.FireSorcerer)) return 20;
+            return base.KeepValue(c);
+        }
+
+        protected override IList<int> SummonPriority()
+        {
+            // Cortina Magica das Trevas e afins: no turno do oponente, o mais forte; com o Dark Magician
+            // em campo, a Dark Magician Girl (Dark Burning Magic); senao o Dark Magician (busca)
+            if (Duel.Player == 1)
+                return new List<int> { TeaIds.CosmoQueenPrayers, TeaIds.DarkMagician, TeaIds.DarkMagicianGirl };
+            if (ControlsCode(TeaIds.DarkMagician) && !ControlsCode(TeaIds.DarkMagicianGirl))
+                return new List<int> { TeaIds.DarkMagicianGirl, TeaIds.CosmoQueenPrayers, TeaIds.DarkMagician };
+            return new List<int> { TeaIds.DarkMagicianOfDestruction, TeaIds.StJoan, TeaIds.MysticalSand, TeaIds.DarkMagician,
+                TeaIds.DarkMagicianGirl, TeaIds.CosmoQueenPrayers, TeaIds.CosmoQueen, TeaIds.Seiyaryu, TeaIds.WhiteHornedDragon,
+                TeaIds.MahaVailoHeavens, TeaIds.MagiciansValkyria, TeaIds.WitchcrafterSchmietta };
+        }
+
+        protected override IList<int> SearchPriority()
+        {
+            return new List<int> { TeaIds.DarkMagicianGirl, TeaIds.DarkMagician, TeaIds.DarkBurningMagic, TeaIds.DarkBurningAttack,
+                TeaIds.MagiciansValkyria, TeaIds.MagicianOfFaith };
+        }
+    }
+
+    [Deck("PRE_TeaClassico", "AI_PRE_TeaClassico")]
+    public class PRETeaClassicoExecutor : PRETeaBase
+    {
+        protected override string DeckTag { get { return "Tea Classico"; } }
+        public PRETeaClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterCommon(); RegisterGeneric(); }
+    }
+
+    [Deck("PRE_TeaAtualizado", "AI_PRE_TeaAtualizado")]
+    public class PRETeaAtualizadoExecutor : PRETeaBase
+    {
+        protected override string DeckTag { get { return "Tea Atualizado"; } }
+        public PRETeaAtualizadoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterCommon(); RegisterGeneric(); }
+    }
+
+    [Deck("PRE_TeaModerno", "AI_PRE_TeaModerno")]
+    public class PRETeaModernoExecutor : PRETeaBase
+    {
+        protected override string DeckTag { get { return "Tea Moderno"; } }
+        public PRETeaModernoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterCommon(); RegisterGeneric(); }
+    }
+
+    // =========================================================================
     //  Mai Valentine (Harpias)
     // =========================================================================
     public static class MaiIds
