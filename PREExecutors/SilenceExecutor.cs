@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using WindBot;
 using WindBot.Game;
@@ -90,69 +91,104 @@ namespace WindBot.Game.AI.Decks
             : base(ai, duel)
         {
             // ---------- Respostas (prioridade maxima: avaliadas antes de qualquer outra coisa) ----------
-            AddExecutor(ExecutorType.Activate, CardId.SilentSwordSlash, SwordSlashProtect);
-            AddExecutor(ExecutorType.Activate, CardId.SwordsmanZero, SwordsmanZeroEffect);
-            AddExecutor(ExecutorType.Activate, CardId.MagicianZero, MagicianZeroEffect);
-            AddExecutor(ExecutorType.Activate, CardId.SilentPaladin, PaladinEffect);
-            AddExecutor(ExecutorType.Activate, CardId.SilentMagician, SilentMagicianEffect);
-            AddExecutor(ExecutorType.Activate, CardId.SilentSwordsman, SilentSwordsmanEffect);
-            AddExecutor(ExecutorType.Activate, CardId.SolemnStrike, SolemnStrike);
-            AddExecutor(ExecutorType.Activate, CardId.AshBlossom, AshBlossom);
-            AddExecutor(ExecutorType.Activate, CardId.AshBlossomAlt, AshBlossom);
-            AddExecutor(ExecutorType.Activate, CardId.BottomlessTrapHole, BottomlessTrapHole);
-            AddExecutor(ExecutorType.Activate, CardId.Stronghold, StrongholdEffect);
-            AddExecutor(ExecutorType.Activate, CardId.DimensionalPrison, DimensionalPrison);
-            AddExecutor(ExecutorType.Activate, CardId.MirrorForce, MirrorForce);
-            AddExecutor(ExecutorType.Activate, CardId.SakuretsuArmor, SakuretsuArmor);
-            AddExecutor(ExecutorType.Activate, CardId.FiendishChain, FiendishChain);
-            AddExecutor(ExecutorType.Activate, CardId.BreakthroughSkill, BreakthroughSkill);
-            AddExecutor(ExecutorType.Activate, CardId.Waboku, Waboku);
-            AddExecutor(ExecutorType.Activate, CardId.ShiningSarcophagus, SarcophagusEffect);
-            AddExecutor(ExecutorType.Activate, CardId.SilentFighter, FighterDraw);
+            AddExecutor(ExecutorType.Activate, CardId.SilentSwordSlash, W("Activate", SwordSlashProtect));
+            AddExecutor(ExecutorType.Activate, CardId.SwordsmanZero, W("Activate", SwordsmanZeroEffect));
+            AddExecutor(ExecutorType.Activate, CardId.MagicianZero, W("Activate", MagicianZeroEffect));
+            AddExecutor(ExecutorType.Activate, CardId.SilentPaladin, W("Activate", PaladinEffect));
+            AddExecutor(ExecutorType.Activate, CardId.SilentMagician, W("Activate", SilentMagicianEffect));
+            AddExecutor(ExecutorType.Activate, CardId.SilentSwordsman, W("Activate", SilentSwordsmanEffect));
+            AddExecutor(ExecutorType.Activate, CardId.SolemnStrike, W("Activate", SolemnStrike));
+            AddExecutor(ExecutorType.Activate, CardId.AshBlossom, W("Activate", AshBlossom));
+            AddExecutor(ExecutorType.Activate, CardId.AshBlossomAlt, W("Activate", AshBlossom));
+            AddExecutor(ExecutorType.Activate, CardId.BottomlessTrapHole, W("Activate", BottomlessTrapHole));
+            AddExecutor(ExecutorType.Activate, CardId.Stronghold, W("Activate", StrongholdEffect));
+            AddExecutor(ExecutorType.Activate, CardId.DimensionalPrison, W("Activate", DimensionalPrison));
+            AddExecutor(ExecutorType.Activate, CardId.MirrorForce, W("Activate", MirrorForce));
+            AddExecutor(ExecutorType.Activate, CardId.SakuretsuArmor, W("Activate", SakuretsuArmor));
+            AddExecutor(ExecutorType.Activate, CardId.FiendishChain, W("Activate", FiendishChain));
+            AddExecutor(ExecutorType.Activate, CardId.BreakthroughSkill, W("Activate", BreakthroughSkill));
+            AddExecutor(ExecutorType.Activate, CardId.Waboku, W("Activate", Waboku));
+            AddExecutor(ExecutorType.Activate, CardId.ShiningSarcophagus, W("Activate", SarcophagusEffect));
+            AddExecutor(ExecutorType.Activate, CardId.SilentFighter, W("Activate", FighterDraw));
 
             // ---------- Evolucoes LV na Standby (efeito de monstro = gasta Energia) ----------
-            AddExecutor(ExecutorType.Activate, CardId.SwordsmanLV5, SwordsmanLV5Effect);
-            AddExecutor(ExecutorType.Activate, CardId.MagicianLV4, MagicianLV4Effect);
-            AddExecutor(ExecutorType.Activate, CardId.SwordsmanLV3, SwordsmanLV3Effect);
+            AddExecutor(ExecutorType.Activate, CardId.SwordsmanLV5, W("Activate", SwordsmanLV5Effect));
+            AddExecutor(ExecutorType.Activate, CardId.MagicianLV4, W("Activate", MagicianLV4Effect));
+            AddExecutor(ExecutorType.Activate, CardId.SwordsmanLV3, W("Activate", SwordsmanLV3Effect));
 
             // ---------- Magias gratis de vantagem ----------
-            AddExecutor(ExecutorType.Activate, CardId.PotOfGreed, PotOfGreed);
-            AddExecutor(ExecutorType.Activate, CardId.GracefulCharity, GracefulCharity);
-            AddExecutor(ExecutorType.Activate, CardId.HarpiesFeatherDuster, HarpiesFeatherDuster);
-            AddExecutor(ExecutorType.Activate, CardId.Raigeki, Raigeki);
-            AddExecutor(ExecutorType.Activate, CardId.ShiningSarcophagus, SarcophagusActivate);
-            AddExecutor(ExecutorType.Activate, CardId.FutureSilence, FutureSilence);
+            AddExecutor(ExecutorType.Activate, CardId.PotOfGreed, W("Activate", PotOfGreed));
+            AddExecutor(ExecutorType.Activate, CardId.GracefulCharity, W("Activate", GracefulCharity));
+            AddExecutor(ExecutorType.Activate, CardId.HarpiesFeatherDuster, W("Activate", HarpiesFeatherDuster));
+            AddExecutor(ExecutorType.Activate, CardId.Raigeki, W("Activate", Raigeki));
+            AddExecutor(ExecutorType.Activate, CardId.ShiningSarcophagus, W("Activate", SarcophagusActivate));
+            AddExecutor(ExecutorType.Activate, CardId.FutureSilence, W("Activate", FutureSilence));
 
             // ---------- Motor do Sarcofago (gratis) ----------
-            AddExecutor(ExecutorType.Activate, CardId.TiesThatBind, TiesThatBind);
-            AddExecutor(ExecutorType.Activate, CardId.LevelUp, LevelUp);
+            AddExecutor(ExecutorType.Activate, CardId.TiesThatBind, W("Activate", TiesThatBind));
+            AddExecutor(ExecutorType.Activate, CardId.LevelUp, W("Activate", LevelUp));
 
             // ---------- Invocacao-Normal ----------
-            AddExecutor(ExecutorType.Summon, CardId.MagicianLV4, SummonLV4ForLevelUp);
-            AddExecutor(ExecutorType.Summon, CardId.SwordsmanLV3, SummonLV3ForLevelUp);
-            AddExecutor(ExecutorType.Summon, CardId.SwordsmanZero, SummonZero);
-            AddExecutor(ExecutorType.Summon, CardId.MagicianZero, SummonZero);
+            AddExecutor(ExecutorType.Summon, CardId.MagicianLV4, W("Summon", SummonLV4ForLevelUp));
+            AddExecutor(ExecutorType.Summon, CardId.SwordsmanLV3, W("Summon", SummonLV3ForLevelUp));
+            AddExecutor(ExecutorType.Summon, CardId.SwordsmanZero, W("Summon", SummonZero));
+            AddExecutor(ExecutorType.Summon, CardId.MagicianZero, W("Summon", SummonZero));
 
             // ---------- Invocacoes-Especiais pela regra da carta (gastam Energia) ----------
-            AddExecutor(ExecutorType.SpSummon, CardId.SilentFighter, SpSummonFighter);
-            AddExecutor(ExecutorType.SpSummon, CardId.SilentSwordsman, SpSummonSilentSwordsman);
-            AddExecutor(ExecutorType.SpSummon, CardId.SilentMagician, SpSummonSilentMagician);
+            AddExecutor(ExecutorType.SpSummon, CardId.SilentFighter, W("SpSummon", SpSummonFighter));
+            AddExecutor(ExecutorType.SpSummon, CardId.SilentSwordsman, W("SpSummon", SpSummonSilentSwordsman));
+            AddExecutor(ExecutorType.SpSummon, CardId.SilentMagician, W("SpSummon", SpSummonSilentMagician));
 
-            AddExecutor(ExecutorType.Activate, CardId.MonsterReborn, MonsterReborn);
-            AddExecutor(ExecutorType.Activate, CardId.SilentSwordSlash, SwordSlashGraveSearch);
+            AddExecutor(ExecutorType.Activate, CardId.MonsterReborn, W("Activate", MonsterReborn));
+            AddExecutor(ExecutorType.Activate, CardId.SilentSwordSlash, W("Activate", SwordSlashGraveSearch));
 
             // Invocacoes-Normais de reserva
-            AddExecutor(ExecutorType.Summon, CardId.SwordsmanLV3, SummonAnyLV);
-            AddExecutor(ExecutorType.Summon, CardId.MagicianLV4, SummonAnyLV);
-            AddExecutor(ExecutorType.Summon, CardId.SilentPaladin, SummonPaladin);
-            AddExecutor(ExecutorType.MonsterSet, CardId.SilentPaladin, SetPaladin);
+            AddExecutor(ExecutorType.Summon, CardId.SwordsmanLV3, W("Summon", SummonAnyLV));
+            AddExecutor(ExecutorType.Summon, CardId.MagicianLV4, W("Summon", SummonAnyLV));
+            AddExecutor(ExecutorType.Summon, CardId.SilentPaladin, W("Summon", SummonPaladin));
+            AddExecutor(ExecutorType.MonsterSet, CardId.SilentPaladin, W("MonsterSet", SetPaladin));
 
 
             // Stronghold como atacante no proprio turno
-            AddExecutor(ExecutorType.Activate, CardId.Stronghold, StrongholdMainPhase);
+            AddExecutor(ExecutorType.Activate, CardId.Stronghold, W("Activate", StrongholdMainPhase));
 
-            AddExecutor(ExecutorType.Repos, DefaultMonsterRepos);
-            AddExecutor(ExecutorType.SpellSet, SpellSet);
+            AddExecutor(ExecutorType.Repos, W("Repos", DefaultMonsterRepos));
+            AddExecutor(ExecutorType.SpellSet, W("SpellSet", SpellSet));
+        }
+
+        // =====================================================================
+        //  Diario (WindBot\PRE_Silence_log.txt) para analisar partidas
+        // =====================================================================
+
+        private static string LogPath = null;
+
+        private Func<bool> W(string label, Func<bool> f)
+        {
+            return () =>
+            {
+                bool r = f();
+                if (r) Log(label + ": " + (Card == null ? "?" : (Card.Name ?? ("#" + Card.Id))) + " (desc " + ActivateDescription + ")");
+                return r;
+            };
+        }
+
+        private void Log(string msg)
+        {
+            try
+            {
+                if (LogPath == null)
+                {
+                    LogPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PRE_Silence_log.txt");
+                    File.WriteAllText(LogPath, "");
+                }
+                File.AppendAllText(LogPath, "[T" + Duel.Turn + " " + Duel.Phase + " E=" + (Duel.EnergyRule ? Duel.Energy[0].ToString() : "-") + "] " + msg + Environment.NewLine);
+            }
+            catch { }
+        }
+
+        private string CardList(IEnumerable<ClientCard> cards)
+        {
+            return string.Join(", ", cards.Select(c => c == null ? "-" : (c.Name ?? ("#" + c.Id))).ToArray());
         }
 
         // =====================================================================
@@ -791,6 +827,13 @@ namespace WindBot.Game.AI.Decks
 
         private bool SpellSet()
         {
+            bool r = SpellSetDecide();
+            Log("SpellSet? " + (Card.Name ?? ("#" + Card.Id)) + " -> " + r + " | mao: " + CardList(Bot.Hand));
+            return r;
+        }
+
+        private bool SpellSetDecide()
+        {
             if (Card.IsCode(CardId.ShiningSarcophagus, CardId.TiesThatBind, CardId.LevelUp, CardId.PotOfGreed,
                 CardId.GracefulCharity, CardId.Raigeki, CardId.HarpiesFeatherDuster, CardId.MonsterReborn))
                 return false;
@@ -829,6 +872,7 @@ namespace WindBot.Game.AI.Decks
 
         public override IList<ClientCard> OnSelectCard(IList<ClientCard> cards, int min, int max, long hint, bool cancelable)
         {
+            Log("Escolha (hint " + hint + ", " + min + "-" + max + "): " + CardList(cards));
             if (hint == HintMsg.Discard && cards.All(c => c.Location == CardLocation.Hand))
             {
                 // Graceful Charity e afins
@@ -880,6 +924,18 @@ namespace WindBot.Game.AI.Decks
             EnemyBattleShieldThisTurn = false;
             NormalSummonedThisTurn = false;
             base.OnNewTurn();
+            Log("==== novo turno (jogador " + Duel.Player + ") | mao: " + CardList(Bot.Hand)
+                + " | campo: " + CardList(Bot.GetMonsters()) + " | M/A: " + CardList(Bot.GetSpells()));
+        }
+
+        public override void OnChainEnd()
+        {
+            base.OnChainEnd();
+        }
+
+        public override bool OnPreActivate(ClientCard card)
+        {
+            return base.OnPreActivate(card);
         }
 
         private bool EnergyAnnounced = false;
@@ -891,13 +947,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB4] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB5] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB4] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB5] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
