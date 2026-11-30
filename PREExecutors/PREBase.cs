@@ -240,12 +240,12 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 energyAnnounced = true;
-                AI._dialogs.SendText("[PRE] IA " + DeckTag + " ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]);
+                AI._dialogs.SendText("[PRE v2] IA " + DeckTag + " ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]);
             }
             else if (Duel.Turn >= 3)
             {
                 energyAnnounced = true;
-                AI._dialogs.SendText("[PRE] IA " + DeckTag + " ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE v2] IA " + DeckTag + " ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
@@ -730,9 +730,14 @@ namespace WindBot.Game.AI.Decks
             // nunca responde a si mesmo, exceto gatilhos genericos (perguntas "ativar?")
             if (Duel.LastChainPlayer == 0 && !IsGenericDesc()) return false;
 
-            // gatilho opcional ("ativar?"): aceita se puder pagar
+            // gatilho opcional ("ativar?"): monstro aceita se puder pagar; Magia/Armadilha e gratis
             if (IsGenericDesc() && monster)
                 return CanSpend(LeftField());
+            if (IsGenericDesc() && !IsCardActivation() && (card.Location == CardLocation.SpellZone || card.Location == CardLocation.FieldZone || card.Location == CardLocation.Grave))
+            {
+                if (t.Contains("banish") || t.Contains("destroy")) SelectEnemyTarget();
+                return true;
+            }
 
             // custos de vida
             if (t.Contains("pay ") && Bot.LifePoints <= 2000) return false;
@@ -784,7 +789,8 @@ namespace WindBot.Game.AI.Decks
             if (!(Duel.Phase == DuelPhase.Main1 || Duel.Phase == DuelPhase.Main2 || (gamble && InBattlePhase()))) return false;
 
             if (card.HasType(CardType.Field) && Bot.SpellZone[5] != null && Bot.SpellZone[5].IsFaceup() && Bot.SpellZone[5] != card) return false;
-            if ((card.HasType(CardType.Continuous) || card.HasType(CardType.Field)) && card.IsSpell()
+            if ((card.HasType(CardType.Continuous) || card.HasType(CardType.Field)) && card.IsSpell() && IsCardActivation()
+                && !t.Contains("when this card is activated")
                 && Bot.GetSpells().Any(s => s.IsFaceup() && s.IsCode(card.Id) && s != card)) return false;
 
             if (equip)
@@ -817,6 +823,14 @@ namespace WindBot.Game.AI.Decks
         {
             if (HasExecutorFor(ExecutorType.SpSummon, Card.Id)) return false;
             // Invocacao pela regra da carta (inclui Synchro/contato): gasta Energia
+            string txt = Text(Card);
+            if (txt.Contains("tributing") || txt.Contains("by tributing"))
+            {
+                int myValue = MonsterValue(Card);
+                // o tributo sai entre os meus monstros de menor valor; se ate o menor vale mais, nao compensa
+                ClientCard cheapest = Bot.GetMonsters().Where(c => c.IsFaceup()).OrderBy(c => MonsterValue(c)).FirstOrDefault();
+                if (cheapest == null || MonsterValue(cheapest) >= myValue) return false;
+            }
             bool upgrade = Card.Attack >= 1800 || Card.IsExtraCard() || Util.IsOneEnemyBetterThanValue(Util.GetBestPower(Bot), true);
             if (!upgrade && Card.Attack < 1000) return false;
             return CanSpend(Card.Attack >= 2400);
@@ -857,7 +871,7 @@ namespace WindBot.Game.AI.Decks
                 return true;
             }
             int tributes = c.Level >= 7 ? 2 : 1;
-            List<ClientCard> fodder = Bot.GetMonsters().Where(m => MonsterValue(m) < MonsterValue(c)).ToList();
+            List<ClientCard> fodder = Bot.GetMonsters().Where(m => MonsterValue(m) <= MonsterValue(c) - 500).ToList();
             return fodder.Count >= tributes;
         }
 

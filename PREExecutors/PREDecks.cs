@@ -117,6 +117,24 @@ namespace WindBot.Game.AI.Decks
             };
         }
 
+        protected bool ApprenticeSpSummon()
+        {
+            // Invocar (1 Energia) + buscar o Dark Magician (1 Energia): sem as duas, guarda para depois
+            if (Left >= 90) return true;
+            if (Left >= 2) return true;
+            return Left >= 1 && Bot.HasInHand(YugiIds.DarkMagician) && Bot.GetMonsterCount() >= 1 && !NormalSummonedThisTurn;
+        }
+
+        protected bool SilentSwordsmanSpSummon()
+        {
+            ClientCard t = Bot.GetMonsters().Where(c => c.IsFaceup() && c.HasRace(CardRace.Warrior)
+                && !c.IsCode(YugiIds.SilentSwordsman, YugiIds.SilentSwordsmanLV5, YugiIds.SilentSwordsmanLV7) && c.Attack <= 1500)
+                .OrderBy(c => MonsterValue(c)).FirstOrDefault();
+            if (t == null || Left < 2) return false;
+            AI.SelectCard(t);
+            return CanSpend(false);
+        }
+
         /// <summary>Ilusao Magica: tributa um Mago fraco para buscar 2 Dark Magician.</summary>
         protected bool IllusionMagic()
         {
@@ -183,6 +201,8 @@ namespace WindBot.Game.AI.Decks
 
         public PREYugiClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
+            Add(ExecutorType.SpSummon, YugiIds.ApprenticeIllusionMagician, ApprenticeSpSummon);
+            Add(ExecutorType.SpSummon, YugiIds.SilentSwordsman, SilentSwordsmanSpSummon);
             Add(ExecutorType.Activate, YugiIds.IllusionMagic, IllusionMagic);
             Add(ExecutorType.Activate, YugiIds.EyeOfTimaeus, EyeOfTimaeus);
             Add(ExecutorType.Activate, YugiIds.SagesStone, SagesStone);
@@ -210,6 +230,8 @@ namespace WindBot.Game.AI.Decks
 
         public PREYugiModernoExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
+            Add(ExecutorType.SpSummon, YugiIds.ApprenticeIllusionMagician, ApprenticeSpSummon);
+            Add(ExecutorType.SpSummon, YugiIds.SilentSwordsman, SilentSwordsmanSpSummon);
             Add(ExecutorType.Activate, YugiIds.IllusionMagic, IllusionMagic);
             Add(ExecutorType.Activate, YugiIds.EyeOfTimaeus, EyeOfTimaeus);
             Add(ExecutorType.Activate, YugiIds.DarkMagicAttack, DarkMagicAttack);
