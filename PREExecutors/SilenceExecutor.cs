@@ -265,9 +265,15 @@ namespace WindBot.Game.AI.Decks
         }
 
         // Gatilhos opcionais unicos chegam com descricao generica (221 -> -1 ou 0).
+        // No EDOPro 41 a pergunta "ativar?" de um gatilho chega como (221 << 48) | flags,
+        // sem o codigo do card. Generico = a descricao nao aponta para este card.
         private bool IsGenericDesc()
         {
-            return ActivateDescription == -1 || ActivateDescription == 0;
+            long d = ActivateDescription;
+            if (d <= 0) return true;
+            if ((d >> 48) == 221) return true;
+            long code = d >> 20;
+            return Card == null || (code != Card.Id && code != Card.Alias);
         }
 
         // O card saiu do campo (gatilho "se for destruido")
@@ -950,13 +956,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB5b] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB6] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE-WB5b] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB6] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
