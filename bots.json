@@ -1,5 +1,53 @@
 [
     {
+        "name": "PRE Genérico (Lei da Energia)",
+        "deck": "PREGeneric",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yugi Clássico (PRE)",
+        "deck": "PRE_YugiClassico",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Joey Clássico (PRE)",
+        "deck": "PRE_JoeyClassico",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Kaiba Clássico (PRE)",
+        "deck": "PRE_KaibaClassico",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Yugi Moderno (PRE)",
+        "deck": "PRE_YugiModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Joey Moderno (PRE)",
+        "deck": "PRE_JoeyModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Kaiba Moderno (PRE)",
+        "deck": "PRE_KaibaModerno",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "Mai Valentine (PRE)",
+        "deck": "PRE_Mai",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
         "name": "Silence (PRE)",
         "deck": "SilencePRE",
         "difficulty": 3,
