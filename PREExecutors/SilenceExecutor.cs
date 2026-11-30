@@ -625,7 +625,7 @@ namespace WindBot.Game.AI.Decks
 
         private bool SwordsmanLV3Effect()
         {
-            if (Bot.HasInHand(CardId.LevelUp) && SpellOk()) return false; // Level Up! faz de graca
+            if (Bot.HasInHand(CardId.LevelUp) && SpellOk() && !EnemyCanNegateSpell()) return false; // Level Up! faz de graca
             if (!LVTargetAvailable(CardId.SwordsmanLV5)) return false;
             AI.SelectCard(CardId.SwordsmanLV5);
             return CanSpend(Left >= 2 || !HasReactiveMonsterEffect());
@@ -633,7 +633,7 @@ namespace WindBot.Game.AI.Decks
 
         private bool SwordsmanLV5Effect()
         {
-            if (Bot.HasInHand(CardId.LevelUp) && SpellOk()) return false;
+            if (Bot.HasInHand(CardId.LevelUp) && SpellOk() && !EnemyCanNegateSpell()) return false;
             if (!LVTargetAvailable(CardId.SwordsmanLV7)) return false;
             AI.SelectCard(CardId.SwordsmanLV7);
             return CanSpend(true);
@@ -641,15 +641,27 @@ namespace WindBot.Game.AI.Decks
 
         private bool MagicianLV4Effect()
         {
-            if (Bot.HasInHand(CardId.LevelUp) && SpellOk()) return false;
+            if (Bot.HasInHand(CardId.LevelUp) && SpellOk() && !EnemyCanNegateSpell()) return false;
             if (!LVTargetAvailable(CardId.MagicianLV8)) return false;
             AI.SelectCard(CardId.MagicianLV8);
             return CanSpend(true);
         }
 
+        // Oponente tem um monstro que nega Magias? (Silent Swordsman/Magician, Paladin, Magician Zero com Sarcofago)
+        private bool EnemyCanNegateSpell()
+        {
+            if (OppLeft <= 0) return false;
+            bool enemySarc = Enemy.HasInSpellZone(CardId.ShiningSarcophagus, true, true);
+            return Enemy.GetMonsters().Any(c => IsFaceupOnField(c) &&
+                (c.IsCode(CardId.SilentSwordsman, CardId.SilentMagician, CardId.SilentPaladin)
+                 || (c.IsCode(CardId.MagicianZero) && enemySarc)));
+        }
+
         private bool LevelUp()
         {
             if (!SpellOk()) return false;
+            // Level Up! custa 2 cards: nao arrisca contra quem pode negar a Magia
+            if (EnemyCanNegateSpell()) return false;
             ClientCard lv4 = Bot.GetMonsters().FirstOrDefault(c => c.IsFaceup() && c.IsCode(CardId.MagicianLV4));
             if (lv4 != null && LVTargetAvailable(CardId.MagicianLV8))
             {
@@ -753,12 +765,12 @@ namespace WindBot.Game.AI.Decks
 
         private bool SummonLV4ForLevelUp()
         {
-            return Bot.HasInHand(CardId.LevelUp) && SpellOk() && LVTargetAvailable(CardId.MagicianLV8) && MarkSummon();
+            return Bot.HasInHand(CardId.LevelUp) && SpellOk() && !EnemyCanNegateSpell() && LVTargetAvailable(CardId.MagicianLV8) && MarkSummon();
         }
 
         private bool SummonLV3ForLevelUp()
         {
-            return Bot.HasInHand(CardId.LevelUp) && SpellOk() && LVTargetAvailable(CardId.SwordsmanLV5) && MarkSummon();
+            return Bot.HasInHand(CardId.LevelUp) && SpellOk() && !EnemyCanNegateSpell() && LVTargetAvailable(CardId.SwordsmanLV5) && MarkSummon();
         }
 
         private bool SummonZero()
