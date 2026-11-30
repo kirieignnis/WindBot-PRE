@@ -863,13 +863,13 @@ namespace WindBot.Game.AI.Decks
             if (Duel.EnergyRule)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE] Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
+                AI._dialogs.SendText("[PRE-WB3] IA Silence ativa. Lei da Energia detectada. Minha Energia: " + Duel.Energy[0]
                     + (Duel.Energy[1] >= 0 ? " | sua: " + Duel.Energy[1] : ""));
             }
             else if (Duel.Turn >= 3)
             {
                 EnergyAnnounced = true;
-                AI._dialogs.SendText("[PRE] Lei da Energia nao detectada: jogando sem limite.");
+                AI._dialogs.SendText("[PRE-WB3] IA Silence ativa. Lei da Energia nao detectada: jogando sem limite.");
             }
         }
 
