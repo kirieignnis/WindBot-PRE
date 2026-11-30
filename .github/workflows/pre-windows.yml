@@ -47,7 +47,14 @@ jobs:
         echo "SHA256 (confira com o arquivo baixado):"
         sha256sum pkg/WindBot/WindBot.exe pkg/WindBot/ExecutorBase.dll pkg/WindBot/Executors/PREExecutors.dll
 
+    # So a IA (sem o WindBot.exe): e o que muda a cada versao
     - uses: actions/upload-artifact@v4
       with:
-        name: WindBot-PRE
+        name: PREExecutors-somente-DLL
+        path: pkg/WindBot/Executors/PREExecutors.dll
+
+    # Pacote completo (WindBot.exe etc.): so e necessario se o WindBot.exe mudar
+    - uses: actions/upload-artifact@v4
+      with:
+        name: WindBot-PRE-completo
         path: pkg/WindBot
