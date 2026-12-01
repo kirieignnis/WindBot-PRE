@@ -925,6 +925,20 @@ namespace WindBot.Game.AI.Decks
         public const int Unity = 14731897;
         public const int MagicianOfFaith = 31560081;
         public const int FoolishBurialGoods = 35726888;
+        public const int Parfait = 100200299;
+        public const int BerryMG = 20747792;
+        public const int LemonMG = 34318086;
+        public const int AppleMG = 56132807;
+        public const int ChocolateMG = 7198399;
+        public const int KiwiMG = 82627406;
+        public const int SkyMG = 3859859;
+        public const int ApprenticeDMG = 2501624;
+        public const int DragonKnightDMG = 43892408;
+        public const int TheDarkMagicians = 50237654;
+        public const int TimaeusUnited = 85899505;
+        public const int Honest = 37742478;
+        public const int ShiningAngel = 95956346;
+        public const int PowerAngelValkyria = 89055154;
     }
 
     public abstract class PRETeaBase : PREBase
@@ -937,6 +951,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, TeaIds.DarkMagicalCurtain, DarkMagicalCurtain);
             Add(ExecutorType.Activate, TeaIds.JudgmentOfThePharaoh, JudgmentOfThePharaoh);
             Add(ExecutorType.Activate, TeaIds.FoolishBurialGoods, FoolishBurialGoods);
+            Add(ExecutorType.Activate, TeaIds.Parfait, Parfait);
             // Fire Sorcerer: o FLIP bane 2 cartas aleatorias da minha mao; so com a mao quase vazia
             Add(ExecutorType.MonsterSet, TeaIds.FireSorcerer, () => Bot.Hand.Count <= 2 && MarkNS());
             Add(ExecutorType.Repos, TeaIds.FireSorcerer, () => Card.IsFaceup() ? DefaultMonsterRepos() : Bot.Hand.Count <= 1);
@@ -979,6 +994,15 @@ namespace WindBot.Game.AI.Decks
             return Enemy.GetMonsterCount() <= Bot.GetMonsterCount() + 1;
         }
 
+        private bool Parfait()
+        {
+            if (Card.Location == CardLocation.Hand) return MyMainPhase() && !Bot.GetSpells().Any(c => c.IsFaceup() && c.IsCode(TeaIds.Parfait));
+            // no campo: no meu turno busca uma Magician Girl; no do oponente, responde a Invocacao dele
+            if (Duel.Player == 0) return MyMainPhase();
+            AI.SelectCard(TeaIds.DarkMagicianGirl, TeaIds.ApprenticeDMG, TeaIds.SkyMG, TeaIds.KiwiMG, TeaIds.ChocolateMG, TeaIds.AppleMG, TeaIds.LemonMG, TeaIds.BerryMG);
+            return Bot.GetMonsterCount() < 5;
+        }
+
         private bool FoolishBurialGoods()
         {
             // prepara o Judgment of the Pharaoh: Yu-Jo Friendship (trava Invocacoes e efeitos de monstro) e a melhor
@@ -1013,22 +1037,28 @@ namespace WindBot.Game.AI.Decks
 
         protected override IList<int> SummonPriority()
         {
-            // Cortina Magica das Trevas e afins: no turno do oponente, o mais forte; com o Dark Magician
-            // em campo, a Dark Magician Girl (Dark Burning Magic); senao o Dark Magician (busca)
-            if (Duel.Player == 1)
-                return new List<int> { TeaIds.CosmoQueenPrayers, TeaIds.DarkMagician, TeaIds.DarkMagicianGirl };
-            if (ControlsCode(TeaIds.DarkMagician) && !ControlsCode(TeaIds.DarkMagicianGirl))
-                return new List<int> { TeaIds.DarkMagicianGirl, TeaIds.CosmoQueenPrayers, TeaIds.DarkMagician };
-            return new List<int> { TeaIds.DarkMagicianOfDestruction, TeaIds.StJoan, TeaIds.MysticalSand, TeaIds.DarkMagician,
-                TeaIds.DarkMagicianGirl, TeaIds.CosmoQueenPrayers, TeaIds.CosmoQueen, TeaIds.Seiyaryu, TeaIds.WhiteHornedDragon,
-                TeaIds.MahaVailoHeavens, TeaIds.MagiciansValkyria, TeaIds.WitchcrafterSchmietta };
+            // Fusoes: Dragon Knight quando ha Dragao; senao The Dark Magicians; Timaeus por ultimo
+            List<int> l = new List<int> { TeaIds.DragonKnightDMG, TeaIds.TheDarkMagicians, TeaIds.TimaeusUnited,
+                TeaIds.DarkMagicianOfDestruction, TeaIds.StJoan, TeaIds.MysticalSand };
+            // Invocacao-Normal: Berry primeiro (busca outra Magician Girl), depois a DMG
+            l.AddRange(new[] { TeaIds.BerryMG, TeaIds.DarkMagicianGirl, TeaIds.ApprenticeDMG, TeaIds.SkyMG, TeaIds.KiwiMG,
+                TeaIds.CosmoQueenPrayers, TeaIds.Seiyaryu, TeaIds.WhiteHornedDragon, TeaIds.ChocolateMG, TeaIds.Honest,
+                TeaIds.PowerAngelValkyria, TeaIds.ShiningAngel, TeaIds.AppleMG, TeaIds.LemonMG, TeaIds.MahaVailoHeavens });
+            return l;
         }
 
         protected override IList<int> SearchPriority()
         {
-            return new List<int> { TeaIds.DarkMagicianGirl, TeaIds.DarkMagician, TeaIds.DarkBurningMagic, TeaIds.DarkBurningAttack,
-                TeaIds.MagiciansValkyria, TeaIds.MagicianOfFaith };
+            // sem Dark Magician Girl na mao ou no campo, ela vem primeiro; depois quem a protege ou rende carta
+            bool haveDMG = Bot.Hand.Any(c => c.IsCode(TeaIds.DarkMagicianGirl) || c.IsCode(TeaIds.ApprenticeDMG))
+                || Bot.GetMonsters().Any(c => c.IsCode(TeaIds.DarkMagicianGirl) || c.IsCode(TeaIds.ApprenticeDMG));
+            List<int> l = new List<int>();
+            if (!haveDMG) l.Add(TeaIds.DarkMagicianGirl);
+            l.AddRange(new[] { TeaIds.LemonMG, TeaIds.KiwiMG, TeaIds.ChocolateMG, TeaIds.AppleMG, TeaIds.SkyMG, TeaIds.BerryMG,
+                TeaIds.DarkMagicianGirl, TeaIds.MagicianOfFaith });
+            return l;
         }
+    }
     }
 
     [Deck("PRE_TeaClassico", "AI_PRE_TeaClassico")]
