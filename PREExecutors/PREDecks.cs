@@ -952,6 +952,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, TeaIds.JudgmentOfThePharaoh, JudgmentOfThePharaoh);
             Add(ExecutorType.Activate, TeaIds.FoolishBurialGoods, FoolishBurialGoods);
             Add(ExecutorType.Activate, TeaIds.Parfait, Parfait);
+            Add(ExecutorType.Activate, TeaIds.Honest, Honest);
             // Fire Sorcerer: o FLIP bane 2 cartas aleatorias da minha mao; so com a mao quase vazia
             Add(ExecutorType.MonsterSet, TeaIds.FireSorcerer, () => Bot.Hand.Count <= 2 && MarkNS());
             Add(ExecutorType.Repos, TeaIds.FireSorcerer, () => Card.IsFaceup() ? DefaultMonsterRepos() : Bot.Hand.Count <= 1);
@@ -992,6 +993,20 @@ namespace WindBot.Game.AI.Decks
             if (!SpellOk() || !MyMainPhase() || Bot.GetMonsterCount() >= 5) return false;
             if (ControlsCode(TeaIds.DarkMagician) && ControlsCode(TeaIds.DarkMagicianGirl)) return false;
             return Enemy.GetMonsterCount() <= Bot.GetMonsterCount() + 1;
+        }
+
+        private bool Honest()
+        {
+            if (Card.Location == CardLocation.MonsterZone)
+            {
+                // voltar para a mao so para salvar a Honest de um ataque que ela perderia
+                if (Duel.Player != 1 || Duel.Phase != DuelPhase.Main1) return false;
+                return Enemy.GetMonsters().Any(c => c.IsFaceup() && c.Attack > Card.Attack) && CanSpend(false);
+            }
+            // da mao, na batalha: so quando meu monstro de LUZ perderia a batalha
+            ClientCard mine = Bot.BattlingMonster, theirs = Enemy.BattlingMonster;
+            if (mine == null || theirs == null || !mine.HasAttribute(CardAttribute.Light)) return false;
+            return mine.Attack <= theirs.Attack && CanSpend(true);
         }
 
         private bool Parfait()
