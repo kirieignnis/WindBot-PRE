@@ -930,6 +930,9 @@ namespace WindBot.Game.AI.Decks
             if (c.Level <= 4)
             {
                 if (IsWall(c)) return false; // muralha: baixa virada
+                string ht = Text(c);
+                // mao-armadilha (Herald of Orange Light, Ash...): vale mais guardada do que em campo
+                if (c.Attack < 1000 && ht.Contains("from your hand") && (ht.Contains("send this card") || ht.Contains("discard this card"))) return false;
                 if (c.Attack < 1000 && !c.HasType(CardType.Effect)) return false;
                 if (Enemy.GetMonsterCount() > 0 && Util.IsAllEnemyBetterThanValue(c.Attack, true) && c.Defense > c.Attack) return false;
                 return true;
