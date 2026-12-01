@@ -1057,7 +1057,7 @@ namespace WindBot.Game.AI.Decks
                 TeaIds.DarkMagicianOfDestruction, TeaIds.StJoan, TeaIds.MysticalSand };
             // Invocacao-Normal: Berry primeiro (busca outra Magician Girl), depois a DMG
             l.AddRange(new[] { TeaIds.BerryMG, TeaIds.DarkMagicianGirl, TeaIds.ApprenticeDMG, TeaIds.SkyMG, TeaIds.KiwiMG,
-                TeaIds.CosmoQueenPrayers, TeaIds.Seiyaryu, TeaIds.WhiteHornedDragon, TeaIds.ChocolateMG, TeaIds.Honest,
+                TeaIds.CosmoQueenPrayers, TeaIds.Seiyaryu, TeaIds.ChocolateMG, TeaIds.Honest,
                 TeaIds.PowerAngelValkyria, TeaIds.ShiningAngel, TeaIds.AppleMG, TeaIds.LemonMG, TeaIds.MahaVailoHeavens });
             return l;
         }
