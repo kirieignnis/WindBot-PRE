@@ -177,8 +177,13 @@ namespace WindBot.Game.AI.Decks
 
         private string logPath = null;
 
+        private string lastLogLine;
+
         protected void Log(string msg)
         {
+            string key = Duel.Turn + "|" + Duel.Phase + "|" + msg;
+            if (key == lastLogLine) return; // a mesma checagem repetida na mesma fase so polui o log
+            lastLogLine = key;
             try
             {
                 if (logPath == null)
@@ -781,7 +786,7 @@ namespace WindBot.Game.AI.Decks
             {
                 if (destroys && targetsOpp)
                 {
-                    if (Enemy.GetFieldCount() == 0) return false;
+                    if (!HasEnemyTargetFor(t)) return false;
                     if (!(OpponentChaining() || OpponentSummoning() || AttackerIsThreat() || (!myTurn && Duel.Phase == DuelPhase.End) || (myTurn && Duel.Phase == DuelPhase.Main1)))
                         return false;
                     SelectEnemyTarget();
@@ -809,7 +814,7 @@ namespace WindBot.Game.AI.Decks
                 return HasOwnEquipTarget(card, t);
             if (destroys && targetsOpp && !t.Contains("all monsters"))
             {
-                if (Enemy.GetFieldCount() == 0) return false;
+                if (!HasEnemyTargetFor(t)) return false;
                 SelectEnemyTarget();
                 return true;
             }
@@ -853,11 +858,28 @@ namespace WindBot.Game.AI.Decks
             });
         }
 
+        /// <summary>O oponente tem um alvo do tipo que o texto pede (monstro, monstro virado para cima, Magia/Armadilha)?</summary>
+        protected bool HasEnemyTargetFor(string t)
+        {
+            bool wantsSpell = t.Contains("spell/trap") || t.Contains("spell or trap") || t.Contains("spell card") || t.Contains("trap card");
+            bool wantsMonster = t.Contains("monster") && !t.Contains("card on the field") && !t.Contains("cards on the field") && !t.Contains("card your opponent controls");
+            bool faceUp = t.Contains("face-up monster");
+            bool monsterOk = Enemy.GetMonsters().Any(c => !faceUp || c.IsFaceup());
+            bool spellOk = Enemy.GetSpells().Any();
+            if (wantsMonster && !wantsSpell) return monsterOk;
+            if (wantsSpell && !wantsMonster) return spellOk;
+            return monsterOk || spellOk;
+        }
+
         protected void SelectEnemyTarget()
         {
             ClientCard best = BestEnemyMonster();
             ClientCard spell = Enemy.GetSpells().Where(c => !c.IsShouldNotBeTarget()).OrderBy(c => c.IsFaceup() ? 1 : 0).FirstOrDefault();
-            if (best != null) AI.SelectCard(best);
+            string t = Card != null ? Text(Card) : "";
+            bool onlySpell = (t.Contains("spell/trap") || t.Contains("spell or trap")) && !t.Contains("monster");
+            if (t.Contains("face-up monster"))
+                best = Enemy.GetMonsters().Where(c => c.IsFaceup() && !c.IsShouldNotBeTarget()).OrderByDescending(c => MonsterValue(c)).FirstOrDefault();
+            if (best != null && !onlySpell) AI.SelectCard(best);
             else if (spell != null) AI.SelectCard(spell);
         }
 
@@ -929,7 +951,13 @@ namespace WindBot.Game.AI.Decks
         {
             if (HasExecutorFor(ExecutorType.MonsterSet, Card.Id) || IsExodia(Card)) return false;
             if (Card.Level > 4) return false;
-            if (Card.Attack < 500 && Card.Defense < 1000 && !Card.HasType(CardType.Flip)) return false;
+            if (Card.Attack < 500 && Card.Defense < 1000 && !Card.HasType(CardType.Flip))
+            {
+                // monstro de efeito fraco: so vale baixar se o campo esta vazio e ele nao e uma mao-armadilha
+                string mt = Text(Card);
+                bool handTrap = mt.Contains("from your hand") && (mt.Contains("send this card") || mt.Contains("discard this card"));
+                if (!Card.HasType(CardType.Effect) || handTrap || Bot.GetMonsterCount() > 0) return false;
+            }
             return MarkNS();
         }
 

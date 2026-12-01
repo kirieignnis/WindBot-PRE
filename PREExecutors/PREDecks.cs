@@ -924,6 +924,7 @@ namespace WindBot.Game.AI.Decks
         public const int YuJoFriendship = 81332143;
         public const int Unity = 14731897;
         public const int MagicianOfFaith = 31560081;
+        public const int FoolishBurialGoods = 35726888;
     }
 
     public abstract class PRETeaBase : PREBase
@@ -935,6 +936,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, TeaIds.WitchcrafterSchmietta, Witchcrafter);
             Add(ExecutorType.Activate, TeaIds.DarkMagicalCurtain, DarkMagicalCurtain);
             Add(ExecutorType.Activate, TeaIds.JudgmentOfThePharaoh, JudgmentOfThePharaoh);
+            Add(ExecutorType.Activate, TeaIds.FoolishBurialGoods, FoolishBurialGoods);
             // Fire Sorcerer: o FLIP bane 2 cartas aleatorias da minha mao; so com a mao quase vazia
             Add(ExecutorType.MonsterSet, TeaIds.FireSorcerer, () => Bot.Hand.Count <= 2 && MarkNS());
             Add(ExecutorType.Repos, TeaIds.FireSorcerer, () => Card.IsFaceup() ? DefaultMonsterRepos() : Bot.Hand.Count <= 1);
@@ -975,6 +977,16 @@ namespace WindBot.Game.AI.Decks
             if (!SpellOk() || !MyMainPhase() || Bot.GetMonsterCount() >= 5) return false;
             if (ControlsCode(TeaIds.DarkMagician) && ControlsCode(TeaIds.DarkMagicianGirl)) return false;
             return Enemy.GetMonsterCount() <= Bot.GetMonsterCount() + 1;
+        }
+
+        private bool FoolishBurialGoods()
+        {
+            // prepara o Judgment of the Pharaoh: Yu-Jo Friendship (trava Invocacoes e efeitos de monstro) e a melhor
+            bool yujo = Bot.Graveyard.Any(c => c.IsCode(TeaIds.YuJoFriendship));
+            bool unity = Bot.Graveyard.Any(c => c.IsCode(TeaIds.Unity));
+            if (yujo && unity) return false;
+            AI.SelectCard(yujo ? TeaIds.Unity : TeaIds.YuJoFriendship);
+            return true;
         }
 
         private bool JudgmentOfThePharaoh()
