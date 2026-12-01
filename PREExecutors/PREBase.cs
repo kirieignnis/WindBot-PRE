@@ -537,7 +537,13 @@ namespace WindBot.Game.AI.Decks
             int total = Util.GetTotalAttackingMonsterAttack(1);
             if (Bot.BattlingMonster == null && (Enemy.BattlingMonster.Attack >= Bot.LifePoints || total >= Bot.LifePoints)) return true;
             ClientCard d = Bot.BattlingMonster;
-            return d != null && AttackerIsThreat() && MonsterValue(d) >= 2200;
+            if (Bot.BattlingMonster == null) return Enemy.BattlingMonster.Attack >= 2000 || total >= 2500;
+            if (d == null) return false;
+            // salva o monstro que morreria nesta batalha, se ele vale a carta (ou se e o unico que me resta)
+            int myStat = d.IsAttack() ? d.Attack : d.Defense;
+            bool dies = Enemy.BattlingMonster.Attack > myStat || (d.IsAttack() && Enemy.BattlingMonster.Attack == myStat);
+            if (!dies) return false;
+            return MonsterValue(d) >= 1500 || Bot.GetMonsterCount() == 1 || AttackerIsThreat() && MonsterValue(d) >= 1200;
         }
 
         protected bool Scapegoat()
@@ -752,6 +758,9 @@ namespace WindBot.Game.AI.Decks
                 if (t.Contains("banish") || t.Contains("destroy")) SelectEnemyTarget();
                 return true;
             }
+
+            // voltar uma carta minha do GY para o topo do Deck (ex.: Malevolent Nuzzler) troca a proxima compra por ela
+            if (card.Location == CardLocation.Grave && t.Contains("top of your deck") && t.Contains("this card")) return false;
 
             // efeitos que levam a mao inteira: so com a mao vazia
             if ((t.Contains("entire hand") || t.Contains("your whole hand")) && Bot.Hand.Count(h => h != card) > 0) return false;
