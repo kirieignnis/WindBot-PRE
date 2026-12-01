@@ -1059,7 +1059,6 @@ namespace WindBot.Game.AI.Decks
             return l;
         }
     }
-    }
 
     [Deck("PRE_TeaClassico", "AI_PRE_TeaClassico")]
     public class PRETeaClassicoExecutor : PRETeaBase
