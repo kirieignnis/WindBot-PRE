@@ -178,11 +178,19 @@ namespace WindBot.Game.AI.Decks
         private string logPath = null;
 
         private string lastLogLine;
+        private int repeatCount;
 
         protected void Log(string msg)
         {
             string key = Duel.Turn + "|" + Duel.Phase + "|" + msg;
-            if (key == lastLogLine) return; // a mesma checagem repetida na mesma fase so polui o log
+            if (key == lastLogLine)
+            {
+                // a mesma checagem repetida na mesma fase so polui o log; mas muitas repeticoes indicam um loop
+                repeatCount++;
+                if (repeatCount % 50 != 0) return;
+                msg = "(repetido " + repeatCount + "x, possivel loop) " + msg;
+            }
+            else repeatCount = 0;
             lastLogLine = key;
             try
             {
@@ -267,6 +275,19 @@ namespace WindBot.Game.AI.Decks
             if (player == 1 && card != null && card.IsCode(Common.Waboku))
                 EnemyBattleShieldThisTurn = true;
             base.OnChaining(player, card);
+        }
+
+        public override BattlePhaseAction OnBattle(IList<ClientCard> attackers, IList<ClientCard> defenders)
+        {
+            // Monstros que so atacam tributando outro (Panther Warrior e afins): o pedido de tributo
+            // no meio da declaracao de ataque trava o WindBot. Eles ficam fora da lista de atacantes.
+            for (int i = attackers.Count - 1; i >= 0; i--)
+            {
+                string t = Text(attackers[i]);
+                if (t.Contains("cannot declare an attack unless you tribute") || t.Contains("cannot attack unless you tribute"))
+                    attackers.RemoveAt(i);
+            }
+            return base.OnBattle(attackers, defenders);
         }
 
         public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender)
