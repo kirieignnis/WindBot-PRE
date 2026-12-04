@@ -226,6 +226,28 @@ namespace WindBot.Game.AI.Decks
         public PRELVWingedKuribohExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
     }
 
+    [Deck("PRE_LVClassicosRevisados", "AI_PRE_LVClassicosRevisados")]
+    public class PRELVClassicosRevisadosExecutor : PREAutoBase
+    {
+        protected override string DeckTag { get { return "LV: Classicos Revisados"; } }
+        private static readonly int[] Summ = { 990100003, 72443568, 19877898, 990100006, 990100010, 34830502, 990100002, 990100005 };
+        private static readonly int[] Search = { 25290459, 990100001, 990100004, 990100008, 990100007, 72302403, 12607053, 97077563, 72443568, 19877898, 990100006, 990100010, 34830502, 990100002, 990100005, 990100009, 34088136, 1102515, 73665146, 990100013 };
+        protected override IList<int> SummonPriority() { return Summ; }
+        protected override IList<int> SearchPriority() { return Search; }
+        public PRELVClassicosRevisadosExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
+    }
+
+    [Deck("PRE_LVDarkLuciusEclipseTeste", "AI_PRE_LVDarkLuciusEclipseTeste")]
+    public class PRELVDarkLuciusEclipseTesteExecutor : PREAutoBase
+    {
+        protected override string DeckTag { get { return "LV: Dark Lucius Eclipse"; } }
+        private static readonly int[] Summ = { 990100003, 70781052, 53982768, 990100002, 97017120, 83011277, 26202165 };
+        private static readonly int[] Search = { 97017120, 83011277, 26202165, 70781052, 49881766, 990100001, 25290459, 990100002, 24094653, 5318639, 55713623, 56120475, 4206964, 12607053, 53982768, 83764718, 14087893, 53129443, 72302403, 98045062 };
+        protected override IList<int> SummonPriority() { return Summ; }
+        protected override IList<int> SearchPriority() { return Search; }
+        public PRELVDarkLuciusEclipseTesteExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
+    }
+
     [Deck("PRE_JadenElementalHERO", "AI_PRE_JadenElementalHERO")]
     public class PREJadenElementalHEROExecutor : PREAutoBase
     {

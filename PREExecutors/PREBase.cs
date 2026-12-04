@@ -893,12 +893,20 @@ namespace WindBot.Game.AI.Decks
         {
             bool wantsSpell = t.Contains("spell/trap") || t.Contains("spell or trap") || t.Contains("spell card") || t.Contains("trap card");
             bool wantsMonster = t.Contains("monster") && !t.Contains("card on the field") && !t.Contains("cards on the field") && !t.Contains("card your opponent controls");
-            bool faceUp = t.Contains("face-up monster");
-            bool monsterOk = Enemy.GetMonsters().Any(c => !faceUp || c.IsFaceup());
+            bool faceUp = t.Contains("face-up monster") || t.Contains("face-up level");
+            int maxLv = MaxLevelInText(t);
+            bool monsterOk = Enemy.GetMonsters().Any(c => (!faceUp || c.IsFaceup()) && (maxLv <= 0 || (c.IsFaceup() && c.Level <= maxLv)));
             bool spellOk = Enemy.GetSpells().Any();
             if (wantsMonster && !wantsSpell) return monsterOk;
             if (wantsSpell && !wantsMonster) return spellOk;
             return monsterOk || spellOk;
+        }
+
+        /// <summary>"Level N or lower" no texto (ex.: Allure Queen): o maior Nivel que o efeito aceita; 0 = sem limite.</summary>
+        protected static int MaxLevelInText(string t)
+        {
+            System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(t, @"level (\d+) or lower monster");
+            return m.Success ? int.Parse(m.Groups[1].Value) : 0;
         }
 
         protected void SelectEnemyTarget()
@@ -907,8 +915,10 @@ namespace WindBot.Game.AI.Decks
             ClientCard spell = Enemy.GetSpells().Where(c => !c.IsShouldNotBeTarget()).OrderBy(c => c.IsFaceup() ? 1 : 0).FirstOrDefault();
             string t = Card != null ? Text(Card) : "";
             bool onlySpell = (t.Contains("spell/trap") || t.Contains("spell or trap")) && !t.Contains("monster");
-            if (t.Contains("face-up monster"))
-                best = Enemy.GetMonsters().Where(c => c.IsFaceup() && !c.IsShouldNotBeTarget()).OrderByDescending(c => MonsterValue(c)).FirstOrDefault();
+            int maxLv = MaxLevelInText(t);
+            if (t.Contains("face-up monster") || t.Contains("face-up level") || maxLv > 0)
+                best = Enemy.GetMonsters().Where(c => c.IsFaceup() && !c.IsShouldNotBeTarget() && (maxLv <= 0 || c.Level <= maxLv))
+                    .OrderByDescending(c => MonsterValue(c)).FirstOrDefault();
             if (best != null && !onlySpell) AI.SelectCard(best);
             else if (spell != null) AI.SelectCard(spell);
         }
