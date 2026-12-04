@@ -270,8 +270,23 @@ namespace WindBot.Game.AI.Decks
             }
         }
 
+        private int defenseTurn = -1;
+        private ClientCard defenseAttacker;
+
+        /// <summary>Ja usei uma armadilha de batalha contra este ataque (na corrente ou numa corrente anterior)?</summary>
+        protected bool BattleDefenseUsed()
+        {
+            if (Util.HasChainedTrap(0)) return true;
+            return defenseTurn == Duel.Turn && Enemy.BattlingMonster != null && Enemy.BattlingMonster == defenseAttacker;
+        }
+
         public override void OnChaining(int player, ClientCard card)
         {
+            if (player == 0 && card != null && card.IsTrap() && Duel.Player == 1 && Bot.UnderAttack && Enemy.BattlingMonster != null)
+            {
+                defenseTurn = Duel.Turn;
+                defenseAttacker = Enemy.BattlingMonster;
+            }
             if (player == 1 && card != null && card.IsCode(Common.Waboku))
                 EnemyBattleShieldThisTurn = true;
             base.OnChaining(player, card);
@@ -495,9 +510,26 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.SpellSet, GenericSpellSet);
         }
 
+        protected bool EnemySpellLock()
+        {
+            return Enemy.GetMonsters().Any(c => c.IsFaceup() && !c.IsDisabled() &&
+                (Text(c).Contains("negate the effects of all spell cards") || Text(c).Contains("spell cards cannot be activated")));
+        }
+
+        /// <summary>O monstro do oponente ignora as minhas Magias?</summary>
+        protected bool SpellImmune(ClientCard c)
+        {
+            if (c == null || !c.IsFaceup() || c.IsDisabled()) return false;
+            string t = Text(c);
+            return t.Contains("unaffected by your opponent's spell effects") || t.Contains("unaffected by spell effects")
+                || t.Contains("unaffected by spell and trap effects") || t.Contains("unaffected by other cards' effects");
+        }
+
         protected bool SpellOk()
         {
-            return !DefaultSpellWillBeNegated();
+            if (DefaultSpellWillBeNegated()) return false;
+            // Silent Swordsman LV7 e afins: as Magias no campo ficam sem efeito
+            return !EnemySpellLock();
         }
 
         // ---------- respostas ----------
@@ -555,7 +587,7 @@ namespace WindBot.Game.AI.Decks
 
         protected bool DimensionalPrison()
         {
-            if (Util.HasChainedTrap(0) || !AttackerIsThreat()) return false;
+            if (BattleDefenseUsed() || !AttackerIsThreat()) return false;
             if (Bot.HasInSpellZone(Common.MirrorForce) && Enemy.GetMonsters().Count(c => c.IsAttack()) >= 2) return false;
             AI.SelectCard(Enemy.BattlingMonster);
             return true;
@@ -563,13 +595,13 @@ namespace WindBot.Game.AI.Decks
 
         protected bool MirrorForce()
         {
-            if (Util.HasChainedTrap(0) || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
+            if (BattleDefenseUsed() || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
             return Enemy.GetMonsters().Count(c => c.IsAttack()) >= 2 || AttackerIsThreat();
         }
 
         protected bool AttackTrap()
         {
-            if (Util.HasChainedTrap(0)) return false;
+            if (BattleDefenseUsed()) return false;
             if (!AttackerIsThreat()) return false;
             if (Enemy.BattlingMonster != null) AI.SelectCard(Enemy.BattlingMonster);
             return true;
@@ -577,19 +609,19 @@ namespace WindBot.Game.AI.Decks
 
         protected bool MagicCylinder()
         {
-            if (Util.HasChainedTrap(0) || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
+            if (BattleDefenseUsed() || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
             return Enemy.BattlingMonster.Attack >= 1500 || Enemy.BattlingMonster.Attack >= Enemy.LifePoints;
         }
 
         protected bool MirrorWall()
         {
-            if (Util.HasChainedTrap(0) || !Bot.UnderAttack) return false;
+            if (BattleDefenseUsed() || !Bot.UnderAttack) return false;
             return Enemy.GetMonsters().Count(c => c.IsAttack()) >= 2 || AttackerIsThreat();
         }
 
         protected bool Waboku()
         {
-            if (Util.HasChainedTrap(0) || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
+            if (BattleDefenseUsed() || !Bot.UnderAttack || Enemy.BattlingMonster == null) return false;
             int total = Util.GetTotalAttackingMonsterAttack(1);
             if (Bot.BattlingMonster == null && (Enemy.BattlingMonster.Attack >= Bot.LifePoints || total >= Bot.LifePoints)) return true;
             ClientCard d = Bot.BattlingMonster;
@@ -707,6 +739,8 @@ namespace WindBot.Game.AI.Decks
         protected bool SwordsOfRevealingLight()
         {
             if (!SpellOk()) return false;
+            // so vale se pelo menos um monstro do oponente for afetado pelas Espadas
+            if (Enemy.GetMonsterCount() > 0 && Enemy.GetMonsters().All(c => SpellImmune(c))) return false;
             if (Duel.Player == 0) return Util.IsAllEnemyBetter() && Enemy.GetMonsterCount() > 0 || Enemy.GetMonsters().Any(c => c.IsFacedown());
             return true;
         }
@@ -836,13 +870,14 @@ namespace WindBot.Game.AI.Decks
             bool burn = t.Contains("inflict") && t.Contains("damage to your opponent");
             bool gamble = t.Contains("roll a six-sided die") || t.Contains("toss a coin") || t.Contains("coin toss") || t.Contains("roll a die");
 
+            if (card.IsSpell() && EnemySpellLock()) return false;
             bool spend = !monster || CanSpend(OpponentChaining());
             if (!spend) return false;
 
             if (negates)
                 return OpponentChaining() || OpponentSummoning();
             if (onAttack)
-                return AttackerIsThreat() && !Util.HasChainedTrap(0);
+                return AttackerIsThreat() && !BattleDefenseUsed();
             if (onSummon && card.IsTrap())
                 return OpponentSummoning() && Duel.SummoningCards.Concat(Duel.LastSummonedCards).Any(c => c.Controller == 1 && c.Attack >= 1000);
 
@@ -930,7 +965,9 @@ namespace WindBot.Game.AI.Decks
             bool wantsMonster = t.Contains("monster") && !t.Contains("card on the field") && !t.Contains("cards on the field") && !t.Contains("card your opponent controls");
             bool faceUp = t.Contains("face-up monster") || t.Contains("face-up level");
             int maxLv = MaxLevelInText(t);
-            bool monsterOk = Enemy.GetMonsters().Any(c => (!faceUp || c.IsFaceup()) && (maxLv <= 0 || (c.IsFaceup() && c.Level <= maxLv)));
+            bool bySpell = Card != null && Card.IsSpell();
+            bool monsterOk = Enemy.GetMonsters().Any(c => (!faceUp || c.IsFaceup()) && (maxLv <= 0 || (c.IsFaceup() && c.Level <= maxLv))
+                && !(bySpell && SpellImmune(c)));
             bool spellOk = Enemy.GetSpells().Any();
             if (wantsMonster && !wantsSpell) return monsterOk;
             if (wantsSpell && !wantsMonster) return spellOk;
@@ -952,7 +989,8 @@ namespace WindBot.Game.AI.Decks
             bool onlySpell = (t.Contains("spell/trap") || t.Contains("spell or trap")) && !t.Contains("monster");
             int maxLv = MaxLevelInText(t);
             if (t.Contains("face-up monster") || t.Contains("face-up level") || maxLv > 0)
-                best = Enemy.GetMonsters().Where(c => c.IsFaceup() && !c.IsShouldNotBeTarget() && (maxLv <= 0 || c.Level <= maxLv))
+                best = Enemy.GetMonsters().Where(c => c.IsFaceup() && !c.IsShouldNotBeTarget() && (maxLv <= 0 || c.Level <= maxLv)
+                        && !(Card != null && Card.IsSpell() && SpellImmune(c)))
                     .OrderByDescending(c => MonsterValue(c)).FirstOrDefault();
             if (best != null && !onlySpell) AI.SelectCard(best);
             else if (spell != null) AI.SelectCard(spell);
