@@ -299,6 +299,41 @@ namespace WindBot.Game.AI.Decks
             return base.OnPreBattleBetween(attacker, defender);
         }
 
+        public const int MessengerOfPeace = 44656491;
+
+        public override bool OnSelectYesNo(long desc)
+        {
+            if (desc == Util.GetStringId(MessengerOfPeace, 0)) return KeepMessengerOfPeace();
+            return base.OnSelectYesNo(desc);
+        }
+
+        /// <summary>
+        /// Messenger of Peace (pagar 100 ou destruir): so mantem enquanto a trava ajuda mais a mim do que ao oponente.
+        /// </summary>
+        protected bool KeepMessengerOfPeace()
+        {
+            List<ClientCard> enemyBig = Enemy.GetMonsters().Where(c => c.IsFaceup() && c.Attack >= 1500).ToList();
+            List<ClientCard> myBig = Bot.GetMonsters().Where(c => c.IsFaceup() && c.Attack >= 1500).ToList();
+            bool keep;
+            if (enemyBig.Count == 0)
+                keep = myBig.Count == 0; // seguro barato enquanto nenhum lado tem atacante grande
+            else if (myBig.Count == 0)
+                keep = true;
+            else
+            {
+                int myBest = myBig.Max(c => c.Attack), enemyBest = enemyBig.Max(c => c.Attack);
+                // eu ganho a troca de ataques: a trava so me atrapalha
+                keep = !(myBest > enemyBest && myBig.Count >= enemyBig.Count);
+            }
+            // o oponente passa por baixo da trava (atacantes < 1500 sem bloqueio meu): ela nao me protege
+            if (keep && myBig.Count > 0 && Enemy.GetMonsters().Any(c => c.IsFaceup() && c.Attack > 0 && c.Attack < 1500)
+                && Bot.LifePoints < Enemy.LifePoints)
+                keep = false;
+            Log((keep ? "Messenger of Peace: paga 100" : "Messenger of Peace: deixa destruir")
+                + " (meus>=1500: " + myBig.Count + ", dele>=1500: " + enemyBig.Count + ")");
+            return keep;
+        }
+
         public override bool OnSelectHand()
         {
             return true; // prefere comecar
