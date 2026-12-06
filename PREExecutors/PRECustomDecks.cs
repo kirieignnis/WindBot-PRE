@@ -566,4 +566,36 @@ namespace WindBot.Game.AI.Decks
             return l;
         }
     }
+
+    // =========================================================================
+    //  Variantes que reaproveitam a IA de um deck irmao
+    // =========================================================================
+
+    [Deck("PRE_YugiDarkMagicianModerno", "AI_PRE_YugiDarkMagicianModerno")]
+    public class PREYugiDarkMagicianModernoExecutor : PREYugiModernoExecutor
+    {
+        protected override string DeckTag { get { return "Yugi 7 - Dark Magician Moderno"; } }
+        public PREYugiDarkMagicianModernoExecutor(GameAI ai, Duel duel) : base(ai, duel) { }
+    }
+
+    [Deck("PRE_KaibaBlueEyesClassico", "AI_PRE_KaibaBlueEyesClassico")]
+    public class PREKaibaBlueEyesClassicoExecutor : PREKaibaClassicoExecutor
+    {
+        protected override string DeckTag { get { return "Kaiba 3 - Blue-Eyes Classico"; } }
+        public PREKaibaBlueEyesClassicoExecutor(GameAI ai, Duel duel) : base(ai, duel) { }
+    }
+
+    [Deck("PRE_KaibaBlueEyesModerno", "AI_PRE_KaibaBlueEyesModerno")]
+    public class PREKaibaBlueEyesModernoExecutor : PREKaibaModernoExecutor
+    {
+        protected override string DeckTag { get { return "Kaiba 6 - Blue-Eyes Moderno"; } }
+        public PREKaibaBlueEyesModernoExecutor(GameAI ai, Duel duel) : base(ai, duel) { }
+    }
+
+    [Deck("PRE_TeaRevisado", "AI_PRE_TeaRevisado")]
+    public class PRETeaRevisadoExecutor : PRETeaBase
+    {
+        protected override string DeckTag { get { return "Tea 2 - Revisado"; } }
+        public PRETeaRevisadoExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterCommon(); RegisterGeneric(); }
+    }
 }
