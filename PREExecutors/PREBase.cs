@@ -311,6 +311,13 @@ namespace WindBot.Game.AI.Decks
                 return false;
             if (defender.IsAttack() && attacker.Attack == defender.Attack && MonsterValue(attacker) > MonsterValue(defender))
                 return false;
+            // Monstro que "nao pode ser escolhido como alvo de ataque" (Lady of W. e afins): o jogo nao deixa
+            // atacar nele, e o bot acabava batendo no outro monstro que sobrava na lista.
+            if (Text(defender).Contains("cannot be targeted for attacks") && Enemy.GetMonsters().Count(m => m != defender) > 0)
+            {
+                Log("Ataque evitado: " + Name(defender) + " nao pode ser alvo de ataque agora");
+                return false;
+            }
             // O ATK que o bot enxerga pode estar sem os bonus continuos do oponente (Banner of W. e afins).
             // Com magia/armadilha de bonus virada para cima do outro lado, so ataca com folga.
             int margin = attacker.Attack - defender.GetDefensePower();
@@ -323,6 +330,32 @@ namespace WindBot.Game.AI.Decks
             Log("Ataque avaliado: " + Name(attacker) + " (" + attacker.Attack + ") contra " + Name(defender) + " ("
                 + defender.Attack + "/" + defender.Defense + (defender.IsAttack() ? " ataque" : " defesa") + ")");
             return base.OnPreBattleBetween(attacker, defender);
+        }
+
+        /// <summary>
+        /// Alvo de ataque escolhido pelo jogo depois da declaracao. Se o alvo planejado nao esta na lista
+        /// (efeito que proibe ser alvo de ataque), escolhe o que causa menos perda em vez do primeiro da lista.
+        /// </summary>
+        protected IList<ClientCard> ChooseAttackTarget(IList<ClientCard> cards)
+        {
+            ClientCard attacker = Card;
+            if (attacker == null || cards.Count == 0) return null;
+            int atk = attacker.Attack;
+            ClientCard best = null;
+            int bestScore = int.MinValue;
+            foreach (ClientCard d in cards)
+            {
+                int score;
+                if (d.IsFacedown()) score = -300; // desconhecido
+                else if (d.IsAttack())
+                    score = atk > d.Attack ? 1000 + MonsterValue(d) : (atk == d.Attack ? -500 : -2000 - (d.Attack - atk));
+                else
+                    score = atk > d.Defense ? 800 + MonsterValue(d) / 2 : -(d.Defense - atk); // em defesa: so dano, sem perder o monstro
+                if (score > bestScore) { bestScore = score; best = d; }
+            }
+            if (best == null) return null;
+            Log("Alvo do ataque de " + Name(attacker) + ": " + Name(best));
+            return new List<ClientCard> { best };
         }
 
         /// <summary>O oponente tem Magia/Armadilha virada para cima que da ATK aos monstros dele.</summary>
@@ -1115,6 +1148,11 @@ namespace WindBot.Game.AI.Decks
         public override IList<ClientCard> OnSelectCard(IList<ClientCard> cards, int min, int max, long hint, bool cancelable)
         {
             Log("Escolha (hint " + hint + ", " + min + "-" + max + "): " + CardList(cards));
+            if (hint == HintMsg.AttackTarget)
+            {
+                IList<ClientCard> t = ChooseAttackTarget(cards);
+                if (t != null) return t;
+            }
             if (AI.HaveSelectedCards()) return null;
 
             if (hint == HintMsg.Discard && cards.All(c => c.Location == CardLocation.Hand))
