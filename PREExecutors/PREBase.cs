@@ -311,7 +311,31 @@ namespace WindBot.Game.AI.Decks
                 return false;
             if (defender.IsAttack() && attacker.Attack == defender.Attack && MonsterValue(attacker) > MonsterValue(defender))
                 return false;
+            // O ATK que o bot enxerga pode estar sem os bonus continuos do oponente (Banner of W. e afins).
+            // Com magia/armadilha de bonus virada para cima do outro lado, so ataca com folga.
+            int margin = attacker.Attack - defender.GetDefensePower();
+            if (margin < 500 && EnemyHasAtkBuffer())
+            {
+                Log("Ataque evitado: " + Name(attacker) + " (" + attacker.Attack + ") contra " + Name(defender) + " ("
+                    + defender.Attack + "/" + defender.Defense + "), o oponente tem bonus de ATK em campo");
+                return false;
+            }
+            Log("Ataque avaliado: " + Name(attacker) + " (" + attacker.Attack + ") contra " + Name(defender) + " ("
+                + defender.Attack + "/" + defender.Defense + (defender.IsAttack() ? " ataque" : " defesa") + ")");
             return base.OnPreBattleBetween(attacker, defender);
+        }
+
+        /// <summary>O oponente tem Magia/Armadilha virada para cima que da ATK aos monstros dele.</summary>
+        protected bool EnemyHasAtkBuffer()
+        {
+            foreach (ClientCard s in Enemy.GetSpells())
+            {
+                if (s == null || !s.IsFaceup() || s.IsDisabled()) continue;
+                string t = Text(s);
+                if (t.Contains("atk") && (t.Contains("gain") || t.Contains("+")) && !t.Contains("lose"))
+                    return true;
+            }
+            return false;
         }
 
         public const int MessengerOfPeace = 44656491;
