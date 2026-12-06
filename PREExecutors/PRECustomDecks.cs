@@ -583,6 +583,10 @@ namespace WindBot.Game.AI.Decks
 
         protected override IList<int> SummonPriority()
         {
+            // a Lady conta como "Dragonmaid": Nurse e Hospitality podem trazê-la de volta, e ela vem primeiro se faltar em campo
+            if (!LadyOnField()) return new[] { WIds.Lady, WIds.Queen, WIds.House, WIds.Regenesis, WIds.Tyrant, WIds.Tinkhec, WIds.Lorpar, WIds.Nudyarl, WIds.Ernus,
+                WIds.Knight, WIds.Shifting, WIds.Alexandrite, WIds.Blizzard, WIds.WhiteHorned, WIds.Unmasked,
+                WIds.Kitchen, WIds.Chamber, WIds.Herald, WIds.Laundry, WIds.Nurse, WIds.Parlor };
             return new[] { WIds.Queen, WIds.House, WIds.Regenesis, WIds.Tyrant, WIds.Tinkhec, WIds.Lorpar, WIds.Nudyarl, WIds.Ernus,
                 WIds.Knight, WIds.Shifting, WIds.Alexandrite, WIds.Blizzard, WIds.WhiteHorned, WIds.Unmasked,
                 WIds.Kitchen, WIds.Chamber, WIds.Herald, WIds.Laundry, WIds.Nurse, WIds.Parlor, WIds.Lady };
