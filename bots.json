@@ -372,6 +372,18 @@
         "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     },
     {
+        "name": "Elf - Mystical (PRE)",
+        "deck": "PRE_ElfMystical",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
+        "name": "W. - Lady of W. (PRE)",
+        "deck": "PRE_LadyOfW",
+        "difficulty": 3,
+        "masterRules": [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    },
+    {
         "name": "ABC-Dragon Buster",
         "deck": "ABC",
         "difficulty": 3,

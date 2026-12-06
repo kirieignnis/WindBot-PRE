@@ -28,6 +28,7 @@
     <Compile Include="PREBase.cs" />
     <Compile Include="PREDecks.cs" />
     <Compile Include="PREAutoDecks.cs" />
+    <Compile Include="PRECustomDecks.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ExecutorBase\ExecutorBase.csproj">
