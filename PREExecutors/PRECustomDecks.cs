@@ -374,6 +374,8 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, WIds.Chant, Chant);
             Add(ExecutorType.Activate, Common.Polymerization, Polymerization);
             Add(ExecutorType.Activate, WIds.Queen, Queen);
+            Add(ExecutorType.Activate, WIds.Herald, Herald);
+            Add(ExecutorType.Activate, WIds.Ball, Ball);
             RegisterCommon();
             RegisterGeneric();
         }
@@ -435,6 +437,40 @@ namespace WindBot.Game.AI.Decks
             if (!SpellOk() || !MyMainPhase() || !LadyOnField()) return false;
             if (Bot.GetMonsterCount() > 3) return false;
             return Bot.Hand.Any(c => IsWyrmish(c));
+        }
+
+        protected bool Herald()
+        {
+            if (IsDesc(WIds.Herald, 0)) return true; // busca ao ser Invocado
+            if (!MyMainPhase() || !CanSpend(false)) return false;
+            if (IsDesc(WIds.Herald, 1))
+                return Bot.ExtraDeck.Any(c => c.IsCode(WIds.Queen)) && !Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Queen));
+            if (IsDesc(WIds.Herald, 2))
+            {
+                // prefere a Queen; a Lady so se ela nao estiver em campo
+                ClientCard q = Bot.Graveyard.FirstOrDefault(c => c.IsCode(WIds.Queen));
+                ClientCard l = Bot.Graveyard.FirstOrDefault(c => c.IsCode(WIds.Lady));
+                ClientCard pick = q ?? (LadyOnField() ? null : l);
+                if (pick == null) return false;
+                AI.SelectCard(pick);
+                return true;
+            }
+            return false;
+        }
+
+        protected bool Ball()
+        {
+            if (IsDesc(WIds.Ball, 1))
+            {
+                // tributo por ATK/DEF: so para salvar uma batalha do oponente
+                if (Duel.Player != 1 || !Bot.UnderAttack || !AttackerIsThreat() || Bot.GetMonsterCount() < 2) return false;
+                ClientCard fodder = Bot.GetMonsters().Where(c => c != Bot.BattlingMonster && c.IsFaceup() && c.Level > 0)
+                    .OrderByDescending(c => c.Level * 100 - MonsterValue(c) / 4).FirstOrDefault();
+                if (fodder == null) return false;
+                AI.SelectCard(fodder);
+                return true;
+            }
+            return GenericActivateDecide(Card);
         }
 
         protected bool Polymerization()
