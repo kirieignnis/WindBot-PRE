@@ -417,8 +417,6 @@ namespace WindBot.Game.AI.Decks
         {
             if ((Card.Location == CardLocation.SpellZone || Card.Location == CardLocation.FieldZone) && Card.IsFaceup())
             {
-                // trocas de Battle Phase e End Phase (efeitos de Magia, sem energia)
-                if (IsDesc(WIds.Lair, 0) || IsDesc(WIds.Lair, 1)) return true;
                 if (IsDesc(WIds.Lair, 2))
                 {
                     // com a Queen: revive o Wyrm/Dragao mais forte que o custo permite
@@ -430,10 +428,27 @@ namespace WindBot.Game.AI.Decks
                     AI.SelectCard(best);
                     return MyMainPhase();
                 }
-                return false;
+                // trocas de Battle Phase e End Phase: o gatilho de fase chega com descricao generica
+                return LairSwapWorth();
             }
             if (LairUp()) return false;
             return MyMainPhase();
+        }
+
+        /// <summary>
+        /// Vale fazer a troca da Lair? Na Battle Phase: tem Wyrm pequeno em campo e um maior para trazer.
+        /// Na End Phase: tem Wyrm grande em campo e um pequeno na mao ou no Cemiterio para voltar.
+        /// </summary>
+        protected bool LairSwapWorth()
+        {
+            IEnumerable<ClientCard> pool = Bot.Hand.Concat(Bot.Graveyard).Where(c => IsWyrmish(c));
+            if (Duel.Phase == DuelPhase.End)
+                return Bot.GetMonsters().Any(c => c.IsFaceup() && IsWyrmish(c) && c.Level >= 5 && c.Level <= 8)
+                    && pool.Any(c => c.Level <= 4);
+            ClientCard small = Bot.GetMonsters().Where(c => c.IsFaceup() && IsWyrmish(c) && c.Level <= 4 && !c.IsCode(WIds.Lady))
+                .OrderBy(c => c.Attack).FirstOrDefault();
+            if (small == null) return false;
+            return pool.Any(c => c.Level <= 8 && c.Attack > small.Attack + 500);
         }
 
         protected bool SummonLady()
@@ -465,7 +480,9 @@ namespace WindBot.Game.AI.Decks
 
         protected bool Herald()
         {
-            if (IsDesc(WIds.Herald, 0)) return true; // busca ao ser Invocado
+            // a busca ao ser Invocado chega com uma descricao generica de gatilho, entao tudo que nao for
+            // um dos dois tributos e a busca
+            if (!IsDesc(WIds.Herald, 1) && !IsDesc(WIds.Herald, 2)) return CanSpend(true);
             if (!MyMainPhase() || !CanSpend(false)) return false;
             if (IsDesc(WIds.Herald, 1))
                 return Bot.ExtraDeck.Any(c => c.IsCode(WIds.Queen)) && !Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Queen));
