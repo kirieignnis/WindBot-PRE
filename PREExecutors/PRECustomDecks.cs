@@ -373,6 +373,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.SpSummon, WIds.Knight, () => LadyOrQueenOnField() && CanSpend(false));
             Add(ExecutorType.Activate, WIds.Chant, Chant);
             Add(ExecutorType.Activate, Common.Polymerization, Polymerization);
+            Add(ExecutorType.SpSummon, WIds.Queen, QueenContact);
             Add(ExecutorType.Activate, WIds.Queen, Queen);
             Add(ExecutorType.Activate, WIds.Herald, Herald);
             Add(ExecutorType.Activate, WIds.Ball, Ball);
@@ -601,6 +602,20 @@ namespace WindBot.Game.AI.Decks
             if (IsDesc(WIds.Queen, 5))
                 return QueenSummonUnion();
             return GenericActivateDecide(Card);
+        }
+
+        /// <summary>Invocacao por contato: Lady volta ao Deck, um Wyrm de Nivel 7+ vai para o Cemiterio.</summary>
+        protected bool QueenContact()
+        {
+            if (!MyMainPhase() || !LadyOnField()) return false;
+            if (Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Queen))) return false;
+            ClientCard big = Bot.GetMonsters().Where(c => c.IsFaceup() && BigWyrm(c) && !c.HasType(CardType.Fusion))
+                .OrderBy(c => MonsterValue(c)).FirstOrDefault();
+            if (big == null || !CanSpend(false)) return false;
+            AI.SelectCard(Bot.GetMonsters().First(c => c.IsFaceup() && c.IsCode(WIds.Lady)));
+            AI.SelectNextCard(big);
+            Log("Queen of W.: Invocacao por contato com " + Name(big));
+            return true;
         }
 
         protected bool QueenSummonUnion()
