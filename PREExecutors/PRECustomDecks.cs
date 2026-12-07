@@ -477,6 +477,15 @@ namespace WindBot.Game.AI.Decks
                 AI.SelectCard(fodder);
                 return true;
             }
+            if (IsDesc(WIds.Ball, 2))
+            {
+                // nega efeito de monstro do oponente que mira um Wyrm: tributa o Wyrm de menor valor, nunca a Lady ou a Queen
+                ClientCard fodder = Bot.GetMonsters().Where(c => c.IsFaceup() && !c.IsCode(WIds.Lady, WIds.Queen))
+                    .OrderBy(c => MonsterValue(c)).FirstOrDefault();
+                if (fodder == null) return false;
+                AI.SelectCard(fodder);
+                return true;
+            }
             return GenericActivateDecide(Card);
         }
 
