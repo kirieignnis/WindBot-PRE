@@ -443,7 +443,7 @@ namespace WindBot.Game.AI.Decks
         {
             IEnumerable<ClientCard> pool = Bot.Hand.Concat(Bot.Graveyard).Where(c => IsWyrmish(c));
             if (Duel.Phase == DuelPhase.End)
-                return Bot.GetMonsters().Any(c => c.IsFaceup() && IsWyrmish(c) && c.Level >= 5 && c.Level <= 8)
+                return Bot.GetMonsters().Any(c => c.IsFaceup() && IsWyrmish(c) && c.Level >= 5 && c.Level <= 8 && !c.HasType(CardType.Fusion))
                     && pool.Any(c => c.Level <= 4);
             ClientCard small = Bot.GetMonsters().Where(c => c.IsFaceup() && IsWyrmish(c) && c.Level <= 4 && !c.IsCode(WIds.Lady))
                 .OrderBy(c => c.Attack).FirstOrDefault();
@@ -612,6 +612,43 @@ namespace WindBot.Game.AI.Decks
             List<ClientCard> fodder = Bot.GetMonsters()
                 .Where(c => c != Card && !c.IsCode(WIds.Lady) && MonsterValue(c) <= u.Attack - 500).ToList();
             return fodder.Count >= need;
+        }
+
+        public override IList<ClientCard> OnSelectCard(IList<ClientCard> cards, int min, int max, long hint, bool cancelable)
+        {
+            if (Card != null && Card.IsCode(WIds.Lair))
+            {
+                if (hint == HintMsg.ToGrave)
+                {
+                    // custo do efeito de reviver: paga com o que menos faz falta, nunca com a Lady ou a Queen
+                    List<ClientCard> pay = cards.OrderBy(c => LairCostValue(c)).Take(min).ToList();
+                    Log("Lair of W.: paga com " + string.Join(", ", pay.Select(c => Name(c))));
+                    return pay;
+                }
+                if (hint == HintMsg.ReturnToHand)
+                {
+                    // troca da Lair: Fusao voltaria para o Extra Deck e a Lady e o motor do deck
+                    IList<ClientCard> ok = cards.Where(c => !c.HasType(CardType.Fusion) && !c.IsCode(WIds.Lady)).ToList();
+                    if (ok.Count == 0) ok = cards.Where(c => !c.HasType(CardType.Fusion)).ToList();
+                    if (ok.Count == 0) ok = cards;
+                    ClientCard back = Duel.Phase == DuelPhase.End
+                        ? ok.OrderByDescending(c => c.Level).ThenByDescending(c => c.Attack).First() // guarda o grande na mao
+                        : ok.OrderBy(c => c.Attack).First(); // Battle Phase: troca o mais fraco
+                    Log("Lair of W.: devolve " + Name(back));
+                    return new List<ClientCard> { back };
+                }
+            }
+            return base.OnSelectCard(cards, min, max, hint, cancelable);
+        }
+
+        /// <summary>Quanto custa perder a carta como custo da Lair (menor = paga primeiro).</summary>
+        protected int LairCostValue(ClientCard c)
+        {
+            if (c.IsCode(WIds.Queen, WIds.Lady, WIds.Lair)) return 100000;
+            if (c.Location == CardLocation.Hand)
+                return c.IsMonster() ? c.Attack / 4 + (IsWyrmish(c) ? 300 : 0) : 400;
+            if (c.IsMonster()) return 2000 + MonsterValue(c);
+            return c.IsFacedown() ? 1500 : 1000; // Magia/Armadilha em campo
         }
 
         public override int OnSelectOption(IList<long> options)
