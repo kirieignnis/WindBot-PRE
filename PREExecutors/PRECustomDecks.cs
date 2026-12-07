@@ -370,7 +370,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, WIds.Lair, Lair);
             Add(ExecutorType.Summon, WIds.Lady, SummonLady);
             Add(ExecutorType.Summon, WIds.Herald, SummonHerald);
-            Add(ExecutorType.SpSummon, WIds.Knight, () => LadyOnField() && CanSpend(false));
+            Add(ExecutorType.SpSummon, WIds.Knight, () => LadyOrQueenOnField() && CanSpend(false));
             Add(ExecutorType.Activate, WIds.Chant, Chant);
             Add(ExecutorType.Activate, Common.Polymerization, Polymerization);
             Add(ExecutorType.Activate, WIds.Queen, Queen);
@@ -396,6 +396,11 @@ namespace WindBot.Game.AI.Decks
         protected bool LadyOnField()
         {
             return Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Lady));
+        }
+
+        protected bool LadyOrQueenOnField()
+        {
+            return Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Lady, WIds.Queen));
         }
 
         protected bool LadyReachable()
@@ -434,8 +439,10 @@ namespace WindBot.Game.AI.Decks
         {
             if (Card.Location == CardLocation.Grave)
                 return MyMainPhase() && !Bot.Hand.Any(c => BigWyrm(c));
-            if (!SpellOk() || !MyMainPhase() || !LadyOnField()) return false;
+            if (!SpellOk() || !MyMainPhase() || !LadyOrQueenOnField()) return false;
             if (Bot.GetMonsterCount() > 3) return false;
+            // com a Queen, a Chant puxa do Deck e do banimento: nao precisa de Wyrm na mao
+            if (Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(WIds.Queen))) return true;
             return Bot.Hand.Any(c => IsWyrmish(c));
         }
 
