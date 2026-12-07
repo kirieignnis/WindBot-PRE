@@ -415,6 +415,23 @@ namespace WindBot.Game.AI.Decks
 
         protected bool Lair()
         {
+            if ((Card.Location == CardLocation.SpellZone || Card.Location == CardLocation.FieldZone) && Card.IsFaceup())
+            {
+                // trocas de Battle Phase e End Phase (efeitos de Magia, sem energia)
+                if (IsDesc(WIds.Lair, 0) || IsDesc(WIds.Lair, 1)) return true;
+                if (IsDesc(WIds.Lair, 2))
+                {
+                    // com a Queen: revive o Wyrm/Dragao mais forte que o custo permite
+                    int fodder = Bot.Hand.Count(c => !c.IsCode(WIds.Chant, WIds.Lady));
+                    ClientCard best = Bot.Graveyard.Where(c => c.IsMonster() && (c.HasRace(CardRace.Wyrm) || c.HasRace(CardRace.Dragon)))
+                        .Where(c => (c.Level >= 9 ? 3 : c.Level >= 7 ? 2 : 1) <= fodder)
+                        .OrderByDescending(c => c.Attack).FirstOrDefault();
+                    if (best == null || best.Attack < 2000) return false;
+                    AI.SelectCard(best);
+                    return MyMainPhase();
+                }
+                return false;
+            }
             if (LairUp()) return false;
             return MyMainPhase();
         }
