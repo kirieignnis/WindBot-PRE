@@ -34,6 +34,9 @@ namespace WindBot.Game.AI.Decks
         public const int Serenade = 990100020;
         public const int Grimoire = 990100026;
         public const int MysticalElf = 15025844;
+        public const int Aelwyn = 990100053;
+        public const int Mythical = 990100054;
+        public const int CelticGuardian = 91152256;
         public const int ElfSet = 0x7e1f;
         public static readonly int[] Originals = { 15025844, 21417692, 69140098, 59983499, 93221206, 15613529, 91152256 };
     }
@@ -46,6 +49,7 @@ namespace WindBot.Game.AI.Decks
         public PREElfMysticalExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
             Add(ExecutorType.Summon, ElfIds.Lumina, SummonLumina);
+            Add(ExecutorType.SpSummon, ElfIds.Aelwyn, AelwynContact);
             Add(ExecutorType.Activate, ElfIds.Beacon, Beacon);
             Add(ExecutorType.Activate, ElfIds.SilverWard, SilverWard);
             Add(ExecutorType.Activate, ElfIds.Tide, Tide);
@@ -212,6 +216,22 @@ namespace WindBot.Game.AI.Decks
         //  Demais cartas
         // ---------------------------------------------------------------------
 
+        /// <summary>Invocacao por contato da Aelwyn: "Celtic Guardian" + "Mystical Elf" do campo vao para o Cemiterio.</summary>
+        protected bool AelwynContact()
+        {
+            if (!MyMainPhase() || Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Aelwyn))) return false;
+            IList<ClientCard> mine = Bot.GetMonsters().Where(c => c.IsFaceup()).ToList();
+            // prefere a Mythical como Celtic Guardian: ela passa a negacao extra para a Aelwyn
+            ClientCard celtic = mine.Where(c => c.IsCode(ElfIds.CelticGuardian, ElfIds.Mythical, ElfIds.Celtic))
+                .OrderByDescending(c => c.IsCode(ElfIds.Mythical)).ThenBy(c => MonsterValue(c)).FirstOrDefault();
+            ClientCard mystical = mine.Where(c => c.IsCode(ElfIds.MysticalElf, ElfIds.Lumina)).OrderBy(c => MonsterValue(c)).FirstOrDefault();
+            if (celtic == null || mystical == null || !CanSpend(false)) return false;
+            AI.SelectCard(celtic);
+            AI.SelectNextCard(mystical);
+            Log("Aelwyn: Invocacao por contato com " + Name(celtic) + " + " + Name(mystical));
+            return true;
+        }
+
         protected bool SummonLumina()
         {
             if (Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Lumina))) return false;
@@ -309,7 +329,7 @@ namespace WindBot.Game.AI.Decks
         protected override IList<int> SummonPriority()
         {
             bool umbra = Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Umbra));
-            List<int> l = umbra ? new List<int> { ElfIds.Empress, ElfIds.Gleaming } : new List<int> { ElfIds.Gleaming, ElfIds.Empress };
+            List<int> l = umbra ? new List<int> { ElfIds.Aelwyn, ElfIds.Empress, ElfIds.Gleaming } : new List<int> { ElfIds.Aelwyn, ElfIds.Gleaming, ElfIds.Empress };
             l.AddRange(new[] { ElfIds.Elder, ElfIds.Umbra, ElfIds.Lumina, ElfIds.Twinblade, ElfIds.Celtic, ElfIds.Zephyr,
                 ElfIds.SilverWard, ElfIds.Tide, ElfIds.Serenade, ElfIds.Elzaim, ElfIds.Reversal });
             return l;
