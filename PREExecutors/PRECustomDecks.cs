@@ -253,13 +253,21 @@ namespace WindBot.Game.AI.Decks
             return Duel.Player == 1 && Duel.Phase == DuelPhase.End;
         }
 
+        private int umbraBoostTurn = -1;
+
         protected bool UmbraBoost()
         {
             if (Duel.Player != 0 || Duel.Phase != DuelPhase.Main1 || Bot.LifePoints <= 3000) return false;
+            // com a Zephyr pronta para fundir a Umbra na Empress Judge, pagar 1000 seria vida jogada fora
+            if (Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Zephyr))
+                || (!NormalSummonedThisTurn && Bot.HasInHand(ElfIds.Zephyr)))
+                return false;
             int atk = Card.Attack;
             bool unlocks = Enemy.GetMonsters().Any(c => c.IsFaceup() &&
                 (c.IsAttack() ? c.Attack >= atk && c.Attack < atk + 1000 : c.Defense >= atk && c.Defense < atk + 1000));
-            return unlocks && CanSpend(false);
+            if (!unlocks || !CanSpend(false)) return false;
+            umbraBoostTurn = Duel.Turn;
+            return true;
         }
 
         public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender)
@@ -301,7 +309,8 @@ namespace WindBot.Game.AI.Decks
         {
             if (Card.Location != CardLocation.MonsterZone) return CanSpend(true); // GY: busca uma Elf
             if (!MyMainPhase()) return false;
-            bool umbra = Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Umbra));
+            // Umbra que ja pagou o bonus neste turno nao vira material (o bonus se perderia)
+            bool umbra = umbraBoostTurn != Duel.Turn && Bot.GetMonsters().Any(c => c.IsFaceup() && c.IsCode(ElfIds.Umbra));
             int mystical = Bot.GetMonsters().Count(c => c.IsFaceup() && c.IsCode(ElfIds.Lumina, ElfIds.MysticalElf));
             // a Lumina e o motor do deck: so vira material se houver outra
             return (umbra || mystical >= 2) && CanSpend(false);
