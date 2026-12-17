@@ -572,6 +572,14 @@ namespace WindBot.Game.AI.Decks
             return CanSpend(true);
         }
 
+        /// <summary>A Black Stone so funciona no campo (tributa a si mesma para trazer um Red-Eyes do Deck).
+        /// Sem esta regra o bot nunca a invocava, porque ela tem 0 de ATK.</summary>
+        protected bool BlackStoneSummon()
+        {
+            if (!MyMainPhase() || Bot.GetMonsterCount() >= 4) return false;
+            return MarkNS();
+        }
+
         protected bool BlackDragonsChick()
         {
             return Bot.HasInHand(JoeyIds.RedEyesBlackDragon) && CanSpend(false);
@@ -664,6 +672,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, JoeyIds.InfernoFireBlast, InfernoFireBlast);
             Add(ExecutorType.Activate, JoeyIds.ShieldAndSword, () => false);
             Add(ExecutorType.Activate, JoeyIds.BlackStoneOfLegend, BlackStone);
+            Add(ExecutorType.Summon, JoeyIds.BlackStoneOfLegend, BlackStoneSummon);
             RegisterCommon();
             RegisterGeneric();
         }
@@ -683,6 +692,7 @@ namespace WindBot.Game.AI.Decks
             Add(ExecutorType.Activate, JoeyIds.InfernoFireBlast, InfernoFireBlast);
             Add(ExecutorType.Activate, JoeyIds.BlackDragonsChick, BlackDragonsChick);
             Add(ExecutorType.Activate, JoeyIds.BlackStoneOfLegend, BlackStone);
+            Add(ExecutorType.Summon, JoeyIds.BlackStoneOfLegend, BlackStoneSummon);
             Add(ExecutorType.Activate, JoeyIds.RedEyesBurn, () => Bot.LifePoints > Enemy.LifePoints || Enemy.LifePoints <= 2400);
             Add(ExecutorType.Activate, JoeyIds.CardsOfTheRedStone, () => SpellOk() && Bot.Hand.Count(c => c.IsCode(JoeyIds.RedEyesBlackDragon)) >= 1);
             RegisterCommon();
