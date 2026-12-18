@@ -41,6 +41,21 @@
         ]
     },
     {
+        "name": "Arquetipo - Strike (PRE)",
+        "deck": "PRE_Strike",
+        "difficulty": 3,
+        "masterRules": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+        ]
+    },
+    {
         "name": "Arquetipo - Amazoness (PRE)",
         "deck": "PRE_Amazoness",
         "difficulty": 3,

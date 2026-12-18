@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using WindBot;
 using WindBot.Game;
 using WindBot.Game.AI;
@@ -413,6 +414,34 @@ namespace WindBot.Game.AI.Decks
         protected override IList<int> SummonPriority() { return Summ; }
         protected override IList<int> SearchPriority() { return Search; }
         public PREAllureQueenExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
+    }
+
+    [Deck("PRE_Strike", "AI_PRE_Strike")]
+    public class PREStrikeExecutor : PREAutoBase
+    {
+        protected override string DeckTag { get { return "Strike"; } }
+        // Niwa Rhythm (procedure), Contender (procedure), Rookie, Heel, Jobber
+        private static readonly int[] Summ = { 990100082, 990100080, 990100079, 990100081, 990100078 };
+        // Arena, Rookie, Contender, Heel, Jobber, Niwa, golpes
+        private static readonly int[] Search = { 990100083, 990100079, 990100080, 990100081, 990100078, 990100082, 990100086, 990100085, 990100093, 990100089, 990100088, 990100091, 990100087, 990100094, 990100092, 990100084, 990100090 };
+        protected override IList<int> SummonPriority() { return Summ; }
+        protected override IList<int> SearchPriority() { return Search; }
+        public PREStrikeExecutor(GameAI ai, Duel duel) : base(ai, duel)
+        {
+            // Strike Jobber e FLIP: baixa virada, nunca Invocacao-Normal com a face para cima
+            Add(ExecutorType.Summon, 990100078, () => false);
+            // Strike Heel: o "ataque na parceira" so quando a Heel nao tem um ataque bom e os PV aguentam
+            Add(ExecutorType.Activate, 990100081, HeelActivate);
+            RegisterAll();
+        }
+
+        private bool HeelActivate()
+        {
+            if (ActivateDescription != Util.GetStringId(990100081, 1)) return true;
+            if (Bot.LifePoints <= 2500) return false;
+            int atk = Card.Attack;
+            return Enemy.GetMonsterCount() > 0 && Enemy.GetMonsters().All(m => m.IsFaceup() && m.Attack >= atk || m.IsFacedown() && m.Defense >= atk);
+        }
     }
 
     [Deck("PRE_Valkyrie", "AI_PRE_Valkyrie")]
