@@ -402,6 +402,19 @@ namespace WindBot.Game.AI.Decks
         public PRETearlamentsExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
     }
 
+    [Deck("PRE_AllureQueen", "AI_PRE_AllureQueen")]
+    public class PREAllureQueenExecutor : PREAutoBase
+    {
+        protected override string DeckTag { get { return "Allure Queen"; } }
+        // Rapture LV3, Bodyguard, Conspirator, Dancing, Chaos Allure Queen, Rapture LV5/LV7
+        private static readonly int[] Summ = { 990100004, 71411377, 990100074, 990100076, 29925614, 990100005, 990100006 };
+        // Allure Palace, Decree, Allure Dance, Rapture LV3, Conspirator, Dancing, Chaos, Rapture LV5/LV7
+        private static readonly int[] Search = { 31322640, 990100075, 68316358, 990100004, 990100074, 990100076, 29925614, 990100005, 990100006 };
+        protected override IList<int> SummonPriority() { return Summ; }
+        protected override IList<int> SearchPriority() { return Search; }
+        public PREAllureQueenExecutor(GameAI ai, Duel duel) : base(ai, duel) { RegisterAll(); }
+    }
+
     [Deck("PRE_Valkyrie", "AI_PRE_Valkyrie")]
     public class PREValkyrieExecutor : PREAutoBase
     {
